@@ -1,4 +1,11 @@
 ! 用 Gauss-Jordan 消去法（gaussj，全主元）求 4x4 矩陣的反矩陣，並驗算
+!
+! 【來源說明】本程式中的 gaussj 副程式由 AI 自行撰寫，並非 Numerical Recipes 官方原始碼。
+!   演算法參考：W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery,
+!   Numerical Recipes in Fortran 77, 2nd ed., Cambridge University Press, 1992,
+!   §2.1 Gauss-Jordan Elimination（全主元法）。
+!   與官方 Fortran 77 版的差異：使用雙精度 real(8)；介面為 gaussj(a, n, b, m)
+!   （官方為 gaussj(a,n,np,b,m,mp)、單精度 REAL）；另加印出每一步的工作矩陣。
 ! 編譯：gfortran -Wall -Wextra -o gaussj_inverse gaussj_inverse.f90
 ! 執行：./gaussj_inverse
 program gaussj_inverse
