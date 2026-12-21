@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熊振勛、414210087、gaussj 反矩陣</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--muted:#5f6368;--accent:#1a73e8;--ok:#188038;--bad:#c5221f;--code:#f1f3f4;--line:#e0e0e0;--verbg:#e6f4ea;--verfg:#137333}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151517;--card:#202124;--fg:#e8eaed;--muted:#9aa0a6;--accent:#8ab4f8;--ok:#81c995;--bad:#f28b82;--code:#2a2b2e;--line:#3c4043;--verbg:#17301f;--verfg:#81c995}}
+:root[data-theme="dark"]{--bg:#151517;--card:#202124;--fg:#e8eaed;--muted:#9aa0a6;--accent:#8ab4f8;--ok:#81c995;--bad:#f28b82;--code:#2a2b2e;--line:#3c4043;--verbg:#17301f;--verfg:#81c995}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:.2em 0}
+h2{font-size:1.2rem;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1em 0 .3em}
+.sub{color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+.q{color:var(--muted);border-left:3px solid var(--accent);padding-left:10px;margin:0 0 10px}
+pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:8px 0}
+code{background:var(--code);padding:0 4px;border-radius:4px;font-size:.9em}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0}
+td,th{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}
+td.n{font-variant-numeric:tabular-nums;text-align:right;font-family:ui-monospace,Consolas,monospace}
+.tw{overflow-x:auto}
+.ans{background:var(--verbg);color:var(--verfg);border-radius:12px;padding:14px 16px;margin:12px 0}
+.ans b{font-size:1.05rem}
+.pass{display:inline-block;font-weight:700;font-size:.8rem;padding:2px 10px;border-radius:99px;background:#188038;color:#fff}
+ol li,ul li{margin:4px 0}
+details{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+summary{cursor:pointer;font-weight:600}
+a{color:var(--accent)}
+.muted{color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body><main>
+<h1>使用 gaussj 求 4×4 反矩陣</h1>
+<p class="sub">姓名：熊振勛 ｜ 學號：414210087 ｜ <a href="../">回到作業首頁</a> ｜ GitHub：<a href="https://github.com/Samuel950910/midterm-exam">Samuel950910/midterm-exam</a></p>
+
+<section><h2>題目</h2>
+<p class="q">寫個 Fortran 程式，使用 gaussj 找出 4x4 矩陣的反矩陣，並做驗算。過程跟答案貼在網頁上。</p>
+<p>自訂矩陣：</p>
+<pre>    |  2   1   8  -5 |
+A = |  3   6  -4   2 |
+    |  4  -2   1   3 |
+    |  1  -3   2   7 |</pre>
+</section>
+
+<section><h2>答案</h2>
+<div class="ans"><b>A 的反矩陣 A<sup>-1</sup>（gaussj 計算結果）</b></div>
+<div class="tw"><table><tr><td class="n">0.00967352</td><td class="n">0.02781137</td><td class="n">0.25151149</td><td class="n">-0.10882709</td></tr><tr><td class="n">0.07073761</td><td class="n">0.14087062</td><td class="n">-0.16082225</td><td class="n">0.07920193</td></tr><tr><td class="n">0.11185006</td><td class="n">0.00906892</td><td class="n">-0.09189843</td><td class="n">0.11668682</td></tr><tr><td class="n">-0.00302297</td><td class="n">0.05380895</td><td class="n">-0.07859734</td><td class="n">0.15900846</td></tr></table></div>
+<p>以分數表示的精確值（det(A) = -1654）：</p>
+<div class="tw"><table><tr><td class="n">8/827</td><td class="n">23/827</td><td class="n">208/827</td><td class="n">-90/827</td></tr><tr><td class="n">117/1654</td><td class="n">233/1654</td><td class="n">-133/827</td><td class="n">131/1654</td></tr><tr><td class="n">185/1654</td><td class="n">15/1654</td><td class="n">-76/827</td><td class="n">193/1654</td></tr><tr><td class="n">-5/1654</td><td class="n">89/1654</td><td class="n">-65/827</td><td class="n">263/1654</td></tr></table></div>
+<p>驗算全部通過 <span class="pass">PASS</span>：A·A<sup>-1</sup> 與 A<sup>-1</sup>·A 和單位矩陣的最大誤差都只有 2.22E-16（電腦浮點數的極限），和精確分數值的最大差距 4.70e-09（Fortran（只是輸出到小數第 8 位造成的）。</p>
+</section>
+
+<section><h2>作法與過程</h2>
+<h3>1. gaussj 是什麼</h3>
+<p>gaussj 是 <b>Gauss-Jordan 消去法</b>的副程式。對矩陣做列運算，把 A 化成單位矩陣 I；對 I 做同樣的運算，就會得到 A<sup>-1</sup>。gaussj 用「全主元」：每一步都挑剩下元素中絕對值最大的當主元，減少捨入誤差；而且直接在原陣列上運算，最後原本的 A 就被改寫成 A<sup>-1</sup>。</p>
+<h3>2. 每一步做的事</h3>
+<ol>
+<li><b>找主元</b>：在還沒用過的列與行中，找絕對值最大的元素。</li>
+<li><b>交換列</b>：把主元換到對角線上（第 1 步主元 8 在 (1,3)，所以交換第 1、3 列）。</li>
+<li><b>正規化</b>：主元列除以主元，讓主元變成 1。</li>
+<li><b>消去</b>：用主元列把其他各列在這一行的數值消成 0。</li>
+<li>重複 4 次後，<b>把列交換以相反順序換回「行」</b>，得到順序正確的反矩陣。</li>
+</ol>
+<h3>3. 編譯與執行</h3>
+<pre>gfortran -Wall -Wextra -o gaussj_inverse gaussj_inverse.f90
+./gaussj_inverse</pre>
+<h3>4. 實際執行輸出（消去過程）</h3>
+<pre>$ gfortran -Wall -Wextra -o gaussj_inverse gaussj_inverse.f90
+exit code: 0
+$ ./gaussj_inverse
+
+矩陣 A
+    2.00000000    1.00000000    8.00000000   -5.00000000
+    3.00000000    6.00000000   -4.00000000    2.00000000
+    4.00000000   -2.00000000    1.00000000    3.00000000
+    1.00000000   -3.00000000    2.00000000    7.00000000
+右邊向量 b = A*(1,2,3,4) =     8.0000   11.0000   15.0000   29.0000
+
+===== gaussj 消去過程（全主元）=====
+
+步驟 1：主元位置 (1,3)，值 =    8.00000，交換第 1 列與第 3 列
+
+  步驟後的工作矩陣
+    3.75000000   -2.12500000   -0.12500000    3.62500000
+    4.00000000    6.50000000    0.50000000   -0.50000000
+    0.25000000    0.12500000    0.12500000   -0.62500000
+    0.50000000   -3.25000000   -0.25000000    8.25000000
+
+步驟 2：主元位置 (4,4)，值 =    8.25000，已在對角線上，不需交換
+
+  步驟後的工作矩陣
+    3.53030303   -0.69696970   -0.01515152   -0.43939394
+    4.03030303    6.30303030    0.48484848    0.06060606
+    0.28787879   -0.12121212    0.10606061    0.07575758
+    0.06060606   -0.39393939   -0.03030303    0.12121212
+
+步驟 3：主元位置 (2,2)，值 =    6.30303，已在對角線上，不需交換
+
+  步驟後的工作矩陣
+    3.97596154    0.11057692    0.03846154   -0.43269231
+    0.63942308    0.15865385    0.07692308    0.00961538
+    0.36538462    0.01923077    0.11538462    0.07692308
+    0.31250000    0.06250000    0.00000000    0.12500000
+
+步驟 4：主元位置 (1,1)，值 =    3.97596，已在對角線上，不需交換
+
+  步驟後的工作矩陣
+    0.25151149    0.02781137    0.00967352   -0.10882709
+   -0.16082225    0.14087062    0.07073761    0.07920193
+   -0.09189843    0.00906892    0.11185006    0.11668682
+   -0.07859734    0.05380895   -0.00302297    0.15900846
+
+反矩陣 A^-1（gaussj 結果）
+    0.00967352    0.02781137    0.25151149   -0.10882709
+    0.07073761    0.14087062   -0.16082225    0.07920193
+    0.11185006    0.00906892   -0.09189843    0.11668682
+   -0.00302297    0.05380895   -0.07859734    0.15900846</pre>
+</section>
+
+<section><h2>驗算</h2>
+<table>
+<tr><th>驗算方法</th><th>結果</th></tr>
+<tr><td>A × A<sup>-1</sup> 是否等於 I</td><td>最大誤差 2.22E-16 <span class="pass">PASS</span></td></tr>
+<tr><td>A<sup>-1</sup> × A 是否等於 I</td><td>最大誤差 2.22E-16 <span class="pass">PASS</span></td></tr>
+<tr><td>同時解 A x = b（先設 x = (1,2,3,4) 算出 b），看能否解回 x</td><td>最大誤差 4.44E-16；A x − b 最大 1.78E-15 <span class="pass">PASS</span></td></tr>
+<tr><td>Python 用分數（無捨入誤差）重新算一次反矩陣，和 Fortran 比對</td><td>最大差距 4.70e-09（Fortran <span class="pass">PASS</span></td></tr>
+</table>
+<pre>===== 驗算 =====
+
+A * A^-1（應為單位矩陣 I）
+    1.00000000    0.00000000   -0.00000000    0.00000000
+    0.00000000    1.00000000   -0.00000000    0.00000000
+   -0.00000000   -0.00000000    1.00000000    0.00000000
+   -0.00000000   -0.00000000    0.00000000    1.00000000
+  max |A*A^-1 - I| =   2.22E-16
+
+A^-1 * A（應為單位矩陣 I）
+    1.00000000    0.00000000    0.00000000   -0.00000000
+    0.00000000    1.00000000    0.00000000    0.00000000
+    0.00000000   -0.00000000    1.00000000    0.00000000
+    0.00000000   -0.00000000    0.00000000    1.00000000
+  max |A^-1*A - I| =   2.22E-16
+
+gaussj 解出的 x   =   1.00000000  2.00000000  3.00000000  4.00000000
+正確答案 x        =   1.00000000  2.00000000  3.00000000  4.00000000
+  max |x - 正確答案| =   4.44E-16
+  max |A*x - b|     =   1.78E-15</pre>
+<p>Python 精確驗算（<code>./gaussj_inverse | python3 verify_inverse.py</code>）：</p>
+<pre>det(A) = -1654
+精確反矩陣 A^-1（分數）：
+       8/827      23/827     208/827     -90/827
+    117/1654    233/1654    -133/827    131/1654
+    185/1654     15/1654     -76/827    193/1654
+     -5/1654     89/1654     -65/827    263/1654
+Fortran 結果與精確值的最大差距 = 4.70e-09（Fortran 輸出到小數第 8 位）
+驗算結果： PASS</pre>
+</section>
+
+<section><h2>程式碼</h2>
+<details open><summary>gaussj_inverse.f90（Fortran 主程式與 gaussj 副程式）</summary><pre>! 用 Gauss-Jordan 消去法（gaussj，全主元）求 4x4 矩陣的反矩陣，並驗算
+! 編譯：gfortran -Wall -Wextra -o gaussj_inverse gaussj_inverse.f90
+! 執行：./gaussj_inverse
+program gaussj_inverse
+  implicit none
+  integer, parameter :: n = 4, m = 1
+  real(8) :: a(n,n), ainv(n,n), b(n,m), xtrue(n), prod(n,n), eye(n,n), r(n)
+  integer :: i
+
+  ! 題目：自訂的 4x4 矩陣 A
+  !   A = |  2   1   8  -5 |
+  !       |  3   6  -4   2 |
+  !       |  4  -2   1   3 |
+  !       |  1  -3   2   7 |
+  a = reshape([ 2d0,  3d0,  4d0,  1d0, &amp;     ! 第 1 行（Fortran 以「行」為主存放）
+                1d0,  6d0, -2d0, -3d0, &amp;     ! 第 2 行
+                8d0, -4d0,  1d0,  2d0, &amp;     ! 第 3 行
+               -5d0,  2d0,  3d0,  7d0], [n,n])
+  ! 另外解 A x = b：先指定正確答案 x = (1,2,3,4)，再算出 b = A x
+  xtrue = [1d0, 2d0, 3d0, 4d0]
+  b(:,1) = matmul(a, xtrue)
+
+  call print_matrix(&#x27;矩陣 A&#x27;, a)
+  write(*,&#x27;(A,4F10.4)&#x27;) &#x27;右邊向量 b = A*(1,2,3,4) = &#x27;, b(:,1)
+
+  ! gaussj 會把 ainv 改寫成 A 的反矩陣、把 b 改寫成解 x
+  ainv = a
+  call gaussj(ainv, n, b, m)
+
+  call print_matrix(&#x27;反矩陣 A^-1（gaussj 結果）&#x27;, ainv)
+
+  ! ===== 驗算 =====
+  eye = 0d0
+  do i = 1, n
+    eye(i,i) = 1d0
+  end do
+  write(*,&#x27;(/A)&#x27;) &#x27;===== 驗算 =====&#x27;
+  prod = matmul(a, ainv)
+  call print_matrix(&#x27;A * A^-1（應為單位矩陣 I）&#x27;, prod)
+  write(*,&#x27;(A,ES10.2)&#x27;) &#x27;  max |A*A^-1 - I| = &#x27;, maxval(abs(prod - eye))
+  prod = matmul(ainv, a)
+  call print_matrix(&#x27;A^-1 * A（應為單位矩陣 I）&#x27;, prod)
+  write(*,&#x27;(A,ES10.2)&#x27;) &#x27;  max |A^-1*A - I| = &#x27;, maxval(abs(prod - eye))
+
+  write(*,&#x27;(/A,4F12.8)&#x27;) &#x27;gaussj 解出的 x   = &#x27;, b(:,1)
+  write(*,&#x27;(A,4F12.8)&#x27;)  &#x27;正確答案 x        = &#x27;, xtrue
+  write(*,&#x27;(A,ES10.2)&#x27;)  &#x27;  max |x - 正確答案| = &#x27;, maxval(abs(b(:,1) - xtrue))
+  r = matmul(a, b(:,1)) - matmul(a, xtrue)
+  write(*,&#x27;(A,ES10.2)&#x27;)  &#x27;  max |A*x - b|     = &#x27;, maxval(abs(r))
+
+contains
+
+  ! Gauss-Jordan 消去法（全主元）。a(n,n) 被改寫成反矩陣，b(n,m) 被改寫成 A x = b 的解
+  subroutine gaussj(a, n, b, m)
+    integer, intent(in) :: n, m
+    real(8), intent(inout) :: a(n,n), b(n,m)
+    integer :: ipiv(n), indxr(n), indxc(n)
+    integer :: i, j, k, l, irow, icol
+    real(8) :: big, dum, pivinv, rowtmp(n), btmp(m), coltmp(n)
+
+    ipiv = 0                      ! 記錄每一行（column）是否已當過主元
+    irow = 0; icol = 0
+    write(*,&#x27;(/A)&#x27;) &#x27;===== gaussj 消去過程（全主元）=====&#x27;
+    do i = 1, n
+      ! 1. 在還沒用過的列與行中，找絕對值最大的元素當主元
+      big = 0d0
+      do j = 1, n
+        if (ipiv(j) /= 1) then
+          do k = 1, n
+            if (ipiv(k) == 0) then
+              if (abs(a(j,k)) &gt;= big) then
+                big = abs(a(j,k)); irow = j; icol = k
+              end if
+            end if
+          end do
+        end if
+      end do
+      ipiv(icol) = ipiv(icol) + 1
+      ! 2. 把主元換到對角線上：交換第 irow 列與第 icol 列
+      if (irow /= icol) then
+        rowtmp = a(irow,:); a(irow,:) = a(icol,:); a(icol,:) = rowtmp
+        btmp = b(irow,:);   b(irow,:) = b(icol,:); b(icol,:) = btmp
+      end if
+      indxr(i) = irow; indxc(i) = icol
+      if (irow /= icol) then
+        write(*,&#x27;(/A,I1,A,I1,A,I1,A,F10.5,A,I1,A,I1,A)&#x27;) &#x27;步驟 &#x27;, i, &#x27;：主元位置 (&#x27;, irow, &#x27;,&#x27;, icol, &amp;
+             &#x27;)，值 = &#x27;, a(icol,icol), &#x27;，交換第 &#x27;, irow, &#x27; 列與第 &#x27;, icol, &#x27; 列&#x27;
+      else
+        write(*,&#x27;(/A,I1,A,I1,A,I1,A,F10.5,A)&#x27;) &#x27;步驟 &#x27;, i, &#x27;：主元位置 (&#x27;, irow, &#x27;,&#x27;, icol, &amp;
+             &#x27;)，值 = &#x27;, a(icol,icol), &#x27;，已在對角線上，不需交換&#x27;
+      end if
+      if (abs(a(icol,icol)) &lt; 1d-12) stop &#x27;矩陣是奇異矩陣（不可逆）&#x27;
+      ! 3. 主元列除以主元，使主元變成 1
+      pivinv = 1d0 / a(icol,icol)
+      a(icol,icol) = 1d0
+      a(icol,:) = a(icol,:) * pivinv
+      b(icol,:) = b(icol,:) * pivinv
+      ! 4. 用主元列把其他各列在這一行的數值消成 0
+      do l = 1, n
+        if (l /= icol) then
+          dum = a(l,icol)
+          a(l,icol) = 0d0
+          a(l,:) = a(l,:) - a(icol,:) * dum
+          b(l,:) = b(l,:) - b(icol,:) * dum
+        end if
+      end do
+      call print_matrix(&#x27;  步驟後的工作矩陣&#x27;, a)
+    end do
+    ! 5. 把先前的列交換，以相反順序換回「行」，得到真正的反矩陣
+    do l = n, 1, -1
+      if (indxr(l) /= indxc(l)) then
+        coltmp = a(:,indxr(l)); a(:,indxr(l)) = a(:,indxc(l)); a(:,indxc(l)) = coltmp
+      end if
+    end do
+  end subroutine gaussj
+
+  ! 印出矩陣
+  subroutine print_matrix(title, x)
+    character(*), intent(in) :: title
+    real(8), intent(in) :: x(:,:)
+    integer :: i
+    write(*,&#x27;(/A)&#x27;) title
+    do i = 1, size(x,1)
+      write(*,&#x27;(4F14.8)&#x27;) x(i,:)
+    end do
+  end subroutine print_matrix
+
+end program gaussj_inverse</pre></details>
+<details><summary>verify_inverse.py（Python 精確驗算）</summary><pre>&quot;&quot;&quot;獨立驗算：用 Python 的分數（Fraction）精確計算 A 的反矩陣，再與 Fortran 輸出比對。
+用法：./gaussj_inverse | python3 verify_inverse.py
+&quot;&quot;&quot;
+import sys
+from fractions import Fraction as F
+
+A = [[2, 1, 8, -5],
+     [3, 6, -4, 2],
+     [4, -2, 1, 3],
+     [1, -3, 2, 7]]
+n = 4
+
+# 精確的 Gauss-Jordan：[A | I] → [I | A^-1]，全程用分數，沒有捨入誤差
+M = [[F(A[i][j]) for j in range(n)] + [F(int(i == j)) for j in range(n)] for i in range(n)]
+for c in range(n):
+    p = next(r for r in range(c, n) if M[r][c] != 0)
+    M[c], M[p] = M[p], M[c]
+    piv = M[c][c]
+    M[c] = [v / piv for v in M[c]]
+    for r in range(n):
+        if r != c and M[r][c] != 0:
+            f = M[r][c]
+            M[r] = [a - f * b for a, b in zip(M[r], M[c])]
+exact = [row[n:] for row in M]
+
+det = F(1)  # 行列式（用來說明反矩陣的分母）
+B = [[F(v) for v in row] for row in A]
+for c in range(n):
+    p = next(r for r in range(c, n) if B[r][c] != 0)
+    if p != c:
+        B[c], B[p] = B[p], B[c]
+        det = -det
+    det *= B[c][c]
+    for r in range(c + 1, n):
+        f = B[r][c] / B[c][c]
+        B[r] = [a - f * b for a, b in zip(B[r], B[c])]
+
+print(&quot;det(A) =&quot;, det)
+print(&quot;精確反矩陣 A^-1（分數）：&quot;)
+for row in exact:
+    print(&quot;  &quot; + &quot;  &quot;.join(f&quot;{str(v):&gt;10}&quot; for v in row))
+
+# 讀取 Fortran 輸出中「反矩陣 A^-1（gaussj 結果）」底下的 4 列
+lines = sys.stdin.read().splitlines()
+k = next(i for i, s in enumerate(lines) if s.startswith(&quot;反矩陣 A^-1&quot;))
+fort = [[float(v) for v in lines[k + 1 + i].split()] for i in range(n)]
+
+err = max(abs(fort[i][j] - float(exact[i][j])) for i in range(n) for j in range(n))
+print(f&quot;Fortran 結果與精確值的最大差距 = {err:.2e}（Fortran 輸出到小數第 8 位）&quot;)
+print(&quot;驗算結果：&quot;, &quot;PASS&quot; if err &lt; 1e-8 else &quot;FAIL&quot;)</pre></details>
+<p class="muted">原始檔：<a href="gaussj_inverse.f90">gaussj_inverse.f90</a> ｜ <a href="verify_inverse.py">verify_inverse.py</a> ｜ <a href="run_log.txt">run_log.txt</a> ｜ <a href="verify_log.txt">verify_log.txt</a></p>
+</section>
+
+</main></body></html>

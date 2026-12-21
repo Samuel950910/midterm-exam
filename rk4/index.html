@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熊振勛、414210087、RK4 解常微分方程式</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1f;--muted:#5f6368;--accent:#1a73e8;--ok:#188038;--bad:#c5221f;--code:#f1f3f4;--line:#e0e0e0;--verbg:#e6f4ea;--verfg:#137333}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151517;--card:#202124;--fg:#e8eaed;--muted:#9aa0a6;--accent:#8ab4f8;--ok:#81c995;--bad:#f28b82;--code:#2a2b2e;--line:#3c4043;--verbg:#17301f;--verfg:#81c995}}
+:root[data-theme="dark"]{--bg:#151517;--card:#202124;--fg:#e8eaed;--muted:#9aa0a6;--accent:#8ab4f8;--ok:#81c995;--bad:#f28b82;--code:#2a2b2e;--line:#3c4043;--verbg:#17301f;--verfg:#81c995}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:.2em 0}
+h2{font-size:1.2rem;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1em 0 .3em}
+.sub{color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+.q{color:var(--muted);border-left:3px solid var(--accent);padding-left:10px;margin:0 0 10px}
+pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:8px 0}
+code{background:var(--code);padding:0 4px;border-radius:4px;font-size:.9em}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0}
+td,th{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}
+td.n{font-variant-numeric:tabular-nums;text-align:right;font-family:ui-monospace,Consolas,monospace}
+.tw{overflow-x:auto}
+.ans{background:var(--verbg);color:var(--verfg);border-radius:12px;padding:14px 16px;margin:12px 0}
+.ans b{font-size:1.05rem}
+.pass{display:inline-block;font-weight:700;font-size:.8rem;padding:2px 10px;border-radius:99px;background:#188038;color:#fff}
+ol li,ul li{margin:4px 0}
+details{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+summary{cursor:pointer;font-weight:600}
+a{color:var(--accent)}
+.muted{color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body><main>
+<h1>龍格-庫塔法（RK4）解二階、三階、四階常微分方程式</h1>
+<p class="sub">姓名：熊振勛 ｜ 學號：414210087 ｜ <a href="../">回到作業首頁</a> ｜ GitHub：<a href="https://github.com/Samuel950910/midterm-exam">Samuel950910/midterm-exam</a></p>
+
+<section><h2>題目</h2>
+<p class="q">使用龍格-庫塔方法求解任意二階、三階、四階常微分方程式（自行產生題目），並做驗算。過程答案貼在網上。</p>
+<p>自行產生的三個題目都選有解析解的方程式，這樣可以把 RK4 的數值結果和正確答案比對。</p>
+</section>
+
+<section><h2>答案總覽（x = 2）</h2>
+<div class="tw"><table><tr><th>題目</th><th>方程式</th><th>RK4（h = 0.1）</th><th>解析解</th><th>|誤差|</th></tr><tr><td>二階</td><td>y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6</td><td class='n'>3.9012980583</td><td class='n'>3.9012959945</td><td class='n'>2.064E-06</td></tr><tr><td>三階</td><td>y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0</td><td class='n'>-0.3251716772</td><td class='n'>-0.3251814957</td><td class='n'>9.818E-06</td></tr><tr><td>四階</td><td>y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8</td><td class='n'>0.9301771050</td><td class='n'>0.9302095426</td><td class='n'>3.244E-05</td></tr></table></div>
+<p>三題的 RK4 結果都和解析解吻合到小數第 4～5 位以上，收斂檢查的誤差比都接近 16 <span class="pass">PASS</span>。</p>
+</section>
+
+<section><h2>作法</h2>
+<h3>1. 把高階方程式改寫成一階方程式組</h3>
+<p>RK4 一次只能處理一階方程式 Y' = F(x, Y)。n 階方程式令 y₁ = y、y₂ = y'、…、yₙ = y<sup>(n−1)</sup>，就變成 n 個一階方程式；最高階導數由原方程式移項得到。</p>
+<h3>2. 四階龍格-庫塔公式（RK4）</h3>
+<pre>k1 = F(x,       Y)
+k2 = F(x + h/2, Y + h/2·k1)
+k3 = F(x + h/2, Y + h/2·k2)
+k4 = F(x + h,   Y + h·k3)
+Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
+<p>每一步取 4 個斜率加權平均，從 x = 0 往前推到 x = 2（步長 h = 0.1，共 20 步）。</p>
+<h3>3. 手算核對第一步</h3>
+<p>以二階題為例：x = 0、Y = (y, y') = (1, −1)，<br>k1 = F(0, Y) = (y', 4·0 + 6 − 3·(−1) − 2·1) = (−1, 7)，和程式印出的 <code>k1 = -1.00000000 7.00000000</code> 相同。</p>
+<h3>4. 驗算方法</h3>
+<ol>
+<li><b>和解析解比對</b>：每個 x 都計算 |RK4 − 解析解|。</li>
+<li><b>收斂檢查</b>：步長 h = 0.2、0.1、0.05、0.025 各算一次，四階方法的誤差比應接近 16。</li>
+<li><b>確認解析解本身正確</b>：用 Python 把解析解代回方程式與初始條件，殘差應為 0。</li>
+</ol>
+<h3>5. 編譯與執行</h3>
+<pre>gfortran -Wall -Wextra -o rk4_ode rk4_ode.f90
+./rk4_ode</pre>
+</section>
+
+<section><h2>二階：y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6</h2>
+<table>
+<tr><th>初始條件</th><td>y(0) = 1，y'(0) = −1</td></tr>
+<tr><th>解析解（驗算用）</th><td>y = −e<sup>−x</sup> + 2e<sup>−2x</sup> + 2x</td></tr>
+<tr><th>令</th><td>y₁ = y，y₂ = y'</td></tr>
+<tr><th>改寫成一階方程式組</th><td>y₁' = y₂<br>y₂' = 4x + 6 − 3y₂ − 2y₁</td></tr>
+</table>
+<h3>RK4 結果（h = 0.1，每 0.2 列一次）</h3>
+<div class="tw"><table><tr><th>x</th><th>RK4 y(x)</th><th>解析解 y(x)</th><th>|誤差|</th></tr><tr><td class="n">0.00</td><td class="n">1.0000000000</td><td class="n">1.0000000000</td><td class="n">0.000E+00</td></tr><tr><td class="n">0.20</td><td class="n">0.9219176408</td><td class="n">0.9219093390</td><td class="n">8.302E-06</td></tr><tr><td class="n">0.40</td><td class="n">1.0283489680</td><td class="n">1.0283378822</td><td class="n">1.109E-05</td></tr><tr><td class="n">0.60</td><td class="n">1.2535878802</td><td class="n">1.2535767877</td><td class="n">1.109E-05</td></tr><tr><td class="n">0.80</td><td class="n">1.5544739269</td><td class="n">1.5544640719</td><td class="n">9.855E-06</td></tr><tr><td class="n">1.00</td><td class="n">1.9027993224</td><td class="n">1.9027911253</td><td class="n">8.197E-06</td></tr><tr><td class="n">1.20</td><td class="n">2.2802482290</td><td class="n">2.2802416947</td><td class="n">6.534E-06</td></tr><tr><td class="n">1.40</td><td class="n">2.6750282147</td><td class="n">2.6750231613</td><td class="n">5.053E-06</td></tr><tr><td class="n">1.60</td><td class="n">3.0796317083</td><td class="n">3.0796278900</td><td class="n">3.818E-06</td></tr><tr><td class="n">1.80</td><td class="n">3.4893513872</td><td class="n">3.4893485567</td><td class="n">2.831E-06</td></tr><tr><td class="n">2.00</td><td class="n">3.9012980583</td><td class="n">3.9012959945</td><td class="n">2.064E-06</td></tr></table></div>
+<h3>收斂檢查（x = 2 的誤差）</h3>
+<div class="tw"><table><tr><th>步長 h</th><th>|誤差|</th><th>與上一列的誤差比</th></tr><tr><td class="n">0.2</td><td class="n">3.945E-05</td><td class="n">—</td></tr><tr><td class="n">0.1</td><td class="n">2.064E-06</td><td class="n">19.12</td></tr><tr><td class="n">0.05</td><td class="n">1.180E-07</td><td class="n">17.48</td></tr><tr><td class="n">0.025</td><td class="n">7.057E-09</td><td class="n">16.73</td></tr></table></div>
+<p class="muted">步長減半時誤差比接近 2<sup>4</sup> = 16，代表程式確實是四階精度。</p>
+<details><summary>此題的完整終端機輸出（含第 1 步的 k1～k4）</summary><pre>========== 2 階常微分方程式 ==========
+方程式：y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6
+初始條件：y(0)=1, y&#x27;(0)=-1
+解析解：y = -e^(-x) + 2e^(-2x) + 2x
+改寫成 2 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2
+      x        RK4 y(x)        解析解 y(x)      |誤差|
+    0.00     1.0000000000     1.0000000000   0.000E+00
+  （第 1 步 x=0 → x=h 的 k 值，依序對應 y, y&#x27;, y&#x27;&#x27;, ...）
+    k1 =   -1.00000000   7.00000000
+    k2 =   -0.65000000   6.25000000
+    k3 =   -0.68750000   6.32750000
+    k4 =   -0.36725000   5.63925000
+    0.20     0.9219176408     0.9219093390   8.302E-06
+    0.40     1.0283489680     1.0283378822   1.109E-05
+    0.60     1.2535878802     1.2535767877   1.109E-05
+    0.80     1.5544739269     1.5544640719   9.855E-06
+    1.00     1.9027993224     1.9027911253   8.197E-06
+    1.20     2.2802482290     2.2802416947   6.534E-06
+    1.40     2.6750282147     2.6750231613   5.053E-06
+    1.60     3.0796317083     3.0796278900   3.818E-06
+    1.80     3.4893513872     3.4893485567   2.831E-06
+    2.00     3.9012980583     3.9012959945   2.064E-06
+  收斂檢查（x = 2 的誤差）：
+    h = 0.2  ：   3.945E-05
+    h = 0.1  ：   2.064E-06   誤差比 =   19.12
+    h = 0.05 ：   1.180E-07   誤差比 =   17.48
+    h = 0.025：   7.057E-09   誤差比 =   16.73
+    （四階方法：步長減半，誤差比應接近 2^4 = 16）</pre></details>
+</section>
+<section><h2>三階：y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0</h2>
+<table>
+<tr><th>初始條件</th><td>y(0) = 1，y'(0) = 0，y''(0) = 0</td></tr>
+<tr><th>解析解（驗算用）</th><td>y = 0.8e<sup>−x</sup> + 0.2cos 2x + 0.4sin 2x</td></tr>
+<tr><th>令</th><td>y₁ = y，y₂ = y'，y₃ = y''</td></tr>
+<tr><th>改寫成一階方程式組</th><td>y₁' = y₂<br>y₂' = y₃<br>y₃' = −y₃ − 4y₂ − 4y₁</td></tr>
+</table>
+<h3>RK4 結果（h = 0.1，每 0.2 列一次）</h3>
+<div class="tw"><table><tr><th>x</th><th>RK4 y(x)</th><th>解析解 y(x)</th><th>|誤差|</th></tr><tr><td class="n">0.00</td><td class="n">1.0000000000</td><td class="n">1.0000000000</td><td class="n">0.000E+00</td></tr><tr><td class="n">0.20</td><td class="n">0.9949624287</td><td class="n">0.9949641382</td><td class="n">1.710E-06</td></tr><tr><td class="n">0.40</td><td class="n">0.9625378336</td><td class="n">0.9625398151</td><td class="n">1.981E-06</td></tr><tr><td class="n">0.60</td><td class="n">0.8843362052</td><td class="n">0.8843364942</td><td class="n">2.889E-07</td></tr><tr><td class="n">0.80</td><td class="n">0.7534560243</td><td class="n">0.7534527081</td><td class="n">3.316E-06</td></tr><tr><td class="n">1.00</td><td class="n">0.5748013386</td><td class="n">0.5747931564</td><td class="n">8.182E-06</td></tr><tr><td class="n">1.20</td><td class="n">0.3636750748</td><td class="n">0.3636618986</td><td class="n">1.318E-05</td></tr><tr><td class="n">1.40</td><td class="n">0.1428452859</td><td class="n">0.1428283631</td><td class="n">1.692E-05</td></tr><tr><td class="n">1.60</td><td class="n">-0.0614732823</td><td class="n">-0.0614913981</td><td class="n">1.812E-05</td></tr><tr><td class="n">1.80</td><td class="n">-0.2241049127</td><td class="n">-0.2241207500</td><td class="n">1.584E-05</td></tr><tr><td class="n">2.00</td><td class="n">-0.3251716772</td><td class="n">-0.3251814957</td><td class="n">9.818E-06</td></tr></table></div>
+<h3>收斂檢查（x = 2 的誤差）</h3>
+<div class="tw"><table><tr><th>步長 h</th><th>|誤差|</th><th>與上一列的誤差比</th></tr><tr><td class="n">0.2</td><td class="n">2.130E-04</td><td class="n">—</td></tr><tr><td class="n">0.1</td><td class="n">9.818E-06</td><td class="n">21.69</td></tr><tr><td class="n">0.05</td><td class="n">4.977E-07</td><td class="n">19.73</td></tr><tr><td class="n">0.025</td><td class="n">2.740E-08</td><td class="n">18.17</td></tr></table></div>
+<p class="muted">步長減半時誤差比接近 2<sup>4</sup> = 16，代表程式確實是四階精度。</p>
+<details><summary>此題的完整終端機輸出（含第 1 步的 k1～k4）</summary><pre>========== 3 階常微分方程式 ==========
+方程式：y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0
+初始條件：y(0)=1, y&#x27;(0)=0, y&#x27;&#x27;(0)=0
+解析解：y = 0.8e^(-x) + 0.2cos(2x) + 0.4sin(2x)
+改寫成 3 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2
+      x        RK4 y(x)        解析解 y(x)      |誤差|
+    0.00     1.0000000000     1.0000000000   0.000E+00
+  （第 1 步 x=0 → x=h 的 k 值，依序對應 y, y&#x27;, y&#x27;&#x27;, ...）
+    k1 =    0.00000000   0.00000000  -4.00000000
+    k2 =    0.00000000  -0.20000000  -3.80000000
+    k3 =   -0.01000000  -0.19000000  -3.77000000
+    k4 =   -0.01900000  -0.37700000  -3.54300000
+    0.20     0.9949624287     0.9949641382   1.710E-06
+    0.40     0.9625378336     0.9625398151   1.981E-06
+    0.60     0.8843362052     0.8843364942   2.889E-07
+    0.80     0.7534560243     0.7534527081   3.316E-06
+    1.00     0.5748013386     0.5747931564   8.182E-06
+    1.20     0.3636750748     0.3636618986   1.318E-05
+    1.40     0.1428452859     0.1428283631   1.692E-05
+    1.60    -0.0614732823    -0.0614913981   1.812E-05
+    1.80    -0.2241049127    -0.2241207500   1.584E-05
+    2.00    -0.3251716772    -0.3251814957   9.818E-06
+  收斂檢查（x = 2 的誤差）：
+    h = 0.2  ：   2.130E-04
+    h = 0.1  ：   9.818E-06   誤差比 =   21.69
+    h = 0.05 ：   4.977E-07   誤差比 =   19.73
+    h = 0.025：   2.740E-08   誤差比 =   18.17
+    （四階方法：步長減半，誤差比應接近 2^4 = 16）</pre></details>
+</section>
+<section><h2>四階：y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8</h2>
+<table>
+<tr><th>初始條件</th><td>y(0) = 4，y'(0) = 0，y''(0) = −5，y'''(0) = 0</td></tr>
+<tr><th>解析解（驗算用）</th><td>y = cos x + cos 2x + 2</td></tr>
+<tr><th>令</th><td>y₁ = y，y₂ = y'，y₃ = y''，y₄ = y'''</td></tr>
+<tr><th>改寫成一階方程式組</th><td>y₁' = y₂<br>y₂' = y₃<br>y₃' = y₄<br>y₄' = 8 − 5y₃ − 4y₁</td></tr>
+</table>
+<h3>RK4 結果（h = 0.1，每 0.2 列一次）</h3>
+<div class="tw"><table><tr><th>x</th><th>RK4 y(x)</th><th>解析解 y(x)</th><th>|誤差|</th></tr><tr><td class="n">0.00</td><td class="n">4.0000000000</td><td class="n">4.0000000000</td><td class="n">0.000E+00</td></tr><tr><td class="n">0.20</td><td class="n">3.9011288239</td><td class="n">3.9011275718</td><td class="n">1.252E-06</td></tr><tr><td class="n">0.40</td><td class="n">3.6177741175</td><td class="n">3.6177677034</td><td class="n">6.414E-06</td></tr><tr><td class="n">0.60</td><td class="n">3.1877073550</td><td class="n">3.1876933694</td><td class="n">1.399E-05</td></tr><tr><td class="n">0.80</td><td class="n">2.6675287486</td><td class="n">2.6675071870</td><td class="n">2.156E-05</td></tr><tr><td class="n">1.00</td><td class="n">2.1241818733</td><td class="n">2.1241554693</td><td class="n">2.640E-05</td></tr><tr><td class="n">1.20</td><td class="n">1.6249901577</td><td class="n">1.6249640389</td><td class="n">2.612E-05</td></tr><tr><td class="n">1.40</td><td class="n">1.2277640933</td><td class="n">1.2277448022</td><td class="n">1.929E-05</td></tr><tr><td class="n">1.60</td><td class="n">0.9725116424</td><td class="n">0.9725057019</td><td class="n">5.940E-06</td></tr><tr><td class="n">1.80</td><td class="n">0.8760271739</td><td class="n">0.8760394890</td><td class="n">1.232E-05</td></tr><tr><td class="n">2.00</td><td class="n">0.9301771050</td><td class="n">0.9302095426</td><td class="n">3.244E-05</td></tr></table></div>
+<h3>收斂檢查（x = 2 的誤差）</h3>
+<div class="tw"><table><tr><th>步長 h</th><th>|誤差|</th><th>與上一列的誤差比</th></tr><tr><td class="n">0.2</td><td class="n">4.010E-04</td><td class="n">—</td></tr><tr><td class="n">0.1</td><td class="n">3.244E-05</td><td class="n">12.36</td></tr><tr><td class="n">0.05</td><td class="n">2.236E-06</td><td class="n">14.51</td></tr><tr><td class="n">0.025</td><td class="n">1.459E-07</td><td class="n">15.33</td></tr></table></div>
+<p class="muted">步長減半時誤差比接近 2<sup>4</sup> = 16，代表程式確實是四階精度。</p>
+<details><summary>此題的完整終端機輸出（含第 1 步的 k1～k4）</summary><pre>========== 4 階常微分方程式 ==========
+方程式：y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8
+初始條件：y(0)=4, y&#x27;(0)=0, y&#x27;&#x27;(0)=-5, y&#x27;&#x27;&#x27;(0)=0
+解析解：y = cos(x) + cos(2x) + 2
+改寫成 4 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2
+      x        RK4 y(x)        解析解 y(x)      |誤差|
+    0.00     4.0000000000     4.0000000000   0.000E+00
+  （第 1 步 x=0 → x=h 的 k 值，依序對應 y, y&#x27;, y&#x27;&#x27;, ...）
+    k1 =    0.00000000  -5.00000000   0.00000000  17.00000000
+    k2 =   -0.25000000  -5.00000000   0.85000000  17.00000000
+    k3 =   -0.25000000  -4.95750000   0.85000000  16.83750000
+    k4 =   -0.49575000  -4.91500000   1.68375000  16.67500000
+    0.20     3.9011288239     3.9011275718   1.252E-06
+    0.40     3.6177741175     3.6177677034   6.414E-06
+    0.60     3.1877073550     3.1876933694   1.399E-05
+    0.80     2.6675287486     2.6675071870   2.156E-05
+    1.00     2.1241818733     2.1241554693   2.640E-05
+    1.20     1.6249901577     1.6249640389   2.612E-05
+    1.40     1.2277640933     1.2277448022   1.929E-05
+    1.60     0.9725116424     0.9725057019   5.940E-06
+    1.80     0.8760271739     0.8760394890   1.232E-05
+    2.00     0.9301771050     0.9302095426   3.244E-05
+  收斂檢查（x = 2 的誤差）：
+    h = 0.2  ：   4.010E-04
+    h = 0.1  ：   3.244E-05   誤差比 =   12.36
+    h = 0.05 ：   2.236E-06   誤差比 =   14.51
+    h = 0.025：   1.459E-07   誤差比 =   15.33
+    （四階方法：步長減半，誤差比應接近 2^4 = 16）</pre></details>
+</section>
+<section><h2>解析解驗算</h2>
+<p>把三個解析解代回原方程式與初始條件（<code>python3 verify_exact.py</code>）：</p>
+<pre>二階 y&#x27;&#x27;+3y&#x27;+2y=4x+6：方程式殘差最大 1.8e-15，初始條件差距 0.0e+00 → PASS
+三階 y&#x27;&#x27;&#x27;+y&#x27;&#x27;+4y&#x27;+4y=0：方程式殘差最大 8.9e-16，初始條件差距 0.0e+00 → PASS
+四階 y&#x27;&#x27;&#x27;&#x27;+5y&#x27;&#x27;+4y=8：方程式殘差最大 3.6e-15，初始條件差距 0.0e+00 → PASS
+解析解驗算： 全部 PASS</pre>
+</section>
+
+<section><h2>程式碼</h2>
+<details open><summary>rk4_ode.f90（Fortran：RK4 與三個題目）</summary><pre>! 用四階龍格-庫塔法（RK4）求解二階、三階、四階常微分方程式，並與解析解比對驗算
+! 編譯：gfortran -Wall -Wextra -o rk4_ode rk4_ode.f90
+! 執行：./rk4_ode
+!
+! 做法：n 階方程式令 y1 = y, y2 = y&#x27;, ..., yn = y^(n-1)，改寫成 n 個一階方程式組 Y&#x27; = F(x, Y)，
+!       再用 RK4 一步一步往前推：
+!         k1 = F(x,       Y)
+!         k2 = F(x + h/2, Y + h/2*k1)
+!         k3 = F(x + h/2, Y + h/2*k2)
+!         k4 = F(x + h,   Y + h*k3)
+!         Y(x+h) = Y + h/6*(k1 + 2k2 + 2k3 + k4)
+module odes
+  implicit none
+  integer :: prob = 2          ! 目前要解的題目：2、3、4 代表二階、三階、四階
+contains
+
+  ! 方程式組 Y&#x27; = F(x, Y)
+  subroutine deriv(x, y, dy)
+    real(8), intent(in)  :: x, y(:)
+    real(8), intent(out) :: dy(:)
+    select case (prob)
+    case (2)   ! y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6
+      dy(1) = y(2)
+      dy(2) = 4d0*x + 6d0 - 3d0*y(2) - 2d0*y(1)
+    case (3)   ! y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0
+      dy(1) = y(2)
+      dy(2) = y(3)
+      dy(3) = -y(3) - 4d0*y(2) - 4d0*y(1)
+    case (4)   ! y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8
+      dy(1) = y(2)
+      dy(2) = y(3)
+      dy(3) = y(4)
+      dy(4) = 8d0 - 5d0*y(3) - 4d0*y(1)
+    end select
+  end subroutine deriv
+
+  ! 解析解（用來驗算）
+  real(8) function exact(x)
+    real(8), intent(in) :: x
+    select case (prob)
+    case (2); exact = -exp(-x) + 2d0*exp(-2d0*x) + 2d0*x
+    case (3); exact = 0.8d0*exp(-x) + 0.2d0*cos(2d0*x) + 0.4d0*sin(2d0*x)
+    case (4); exact = cos(x) + cos(2d0*x) + 2d0
+    case default; exact = 0d0
+    end select
+  end function exact
+
+  ! 初始條件 Y(0)
+  subroutine initial(y)
+    real(8), intent(out) :: y(:)
+    select case (prob)
+    case (2); y = [1d0, -1d0]                 ! y(0)=1, y&#x27;(0)=-1
+    case (3); y = [1d0, 0d0, 0d0]             ! y(0)=1, y&#x27;(0)=0, y&#x27;&#x27;(0)=0
+    case (4); y = [4d0, 0d0, -5d0, 0d0]       ! y(0)=4, y&#x27;(0)=0, y&#x27;&#x27;(0)=-5, y&#x27;&#x27;&#x27;(0)=0
+    end select
+  end subroutine initial
+
+  ! RK4 走一步：由 (x, y) 算出 x+h 的 y；show=.true. 時印出 k1~k4
+  subroutine rk4_step(x, y, h, show)
+    real(8), intent(in)    :: x, h
+    real(8), intent(inout) :: y(:)
+    logical, intent(in)    :: show
+    real(8), dimension(size(y)) :: k1, k2, k3, k4
+    call deriv(x,           y,             k1)
+    call deriv(x + h/2d0,   y + h/2d0*k1,  k2)
+    call deriv(x + h/2d0,   y + h/2d0*k2,  k3)
+    call deriv(x + h,       y + h*k3,      k4)
+    if (show) then
+      write(*,&#x27;(A,4F13.8)&#x27;) &#x27;    k1 = &#x27;, k1
+      write(*,&#x27;(A,4F13.8)&#x27;) &#x27;    k2 = &#x27;, k2
+      write(*,&#x27;(A,4F13.8)&#x27;) &#x27;    k3 = &#x27;, k3
+      write(*,&#x27;(A,4F13.8)&#x27;) &#x27;    k4 = &#x27;, k4
+    end if
+    y = y + h/6d0*(k1 + 2d0*k2 + 2d0*k3 + k4)
+  end subroutine rk4_step
+
+  ! 從 x=0 積分到 x=xend，回傳 x=xend 時 y 的誤差
+  real(8) function solve(n, h, xend, table)
+    integer, intent(in) :: n
+    real(8), intent(in) :: h, xend
+    logical, intent(in) :: table
+    real(8) :: y(n), x
+    integer :: i, nstep
+    nstep = nint(xend / h)
+    call initial(y)
+    x = 0d0
+    if (table) then
+      write(*,&#x27;(A)&#x27;) &#x27;      x        RK4 y(x)        解析解 y(x)      |誤差|&#x27;
+      write(*,&#x27;(F8.2,2F17.10,ES12.3)&#x27;) x, y(1), exact(x), abs(y(1) - exact(x))
+    end if
+    do i = 1, nstep
+      if (table .and. i == 1) write(*,&#x27;(A)&#x27;) &#x27;  （第 1 步 x=0 → x=h 的 k 值，依序對應 y, y&#x27;&#x27;, y&#x27;&#x27;&#x27;&#x27;, ...）&#x27;
+      call rk4_step(x, y, h, table .and. i == 1)
+      x = i * h
+      if (table .and. mod(i, 2) == 0) &amp;
+        write(*,&#x27;(F8.2,2F17.10,ES12.3)&#x27;) x, y(1), exact(x), abs(y(1) - exact(x))
+    end do
+    solve = abs(y(1) - exact(xend))
+  end function solve
+
+end module odes
+
+program rk4_ode
+  use odes
+  implicit none
+  character(len=60) :: title(2:4)
+  character(len=60) :: init(2:4)
+  character(len=60) :: sol(2:4)
+  real(8) :: e1, e2, e3, e4, dummy
+  integer :: n
+
+  title(2) = &quot;y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6&quot;
+  init(2)  = &quot;y(0)=1, y&#x27;(0)=-1&quot;
+  sol(2)   = &quot;y = -e^(-x) + 2e^(-2x) + 2x&quot;
+  title(3) = &quot;y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0&quot;
+  init(3)  = &quot;y(0)=1, y&#x27;(0)=0, y&#x27;&#x27;(0)=0&quot;
+  sol(3)   = &quot;y = 0.8e^(-x) + 0.2cos(2x) + 0.4sin(2x)&quot;
+  title(4) = &quot;y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8&quot;
+  init(4)  = &quot;y(0)=4, y&#x27;(0)=0, y&#x27;&#x27;(0)=-5, y&#x27;&#x27;&#x27;(0)=0&quot;
+  sol(4)   = &quot;y = cos(x) + cos(2x) + 2&quot;
+
+  do n = 2, 4
+    prob = n
+    write(*,&#x27;(/A,I1,A)&#x27;) &#x27;========== &#x27;, n, &#x27; 階常微分方程式 ==========&#x27;
+    write(*,&#x27;(A,A)&#x27;) &#x27;方程式：&#x27;, trim(title(n))
+    write(*,&#x27;(A,A)&#x27;) &#x27;初始條件：&#x27;, trim(init(n))
+    write(*,&#x27;(A,A)&#x27;) &#x27;解析解：&#x27;, trim(sol(n))
+    write(*,&#x27;(A,I1,A)&#x27;) &#x27;改寫成 &#x27;, n, &#x27; 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2&#x27;
+    dummy = solve(n, 0.1d0, 2d0, .true.)
+    ! 收斂檢查：步長減半，RK4 誤差應約變為 1/16
+    e1 = solve(n, 0.2d0,  2d0, .false.)
+    e2 = solve(n, 0.1d0,  2d0, .false.)
+    e3 = solve(n, 0.05d0, 2d0, .false.)
+    e4 = solve(n, 0.025d0, 2d0, .false.)
+    write(*,&#x27;(A)&#x27;) &#x27;  收斂檢查（x = 2 的誤差）：&#x27;
+    write(*,&#x27;(A,ES12.3)&#x27;) &#x27;    h = 0.2  ：&#x27;, e1
+    write(*,&#x27;(A,ES12.3,A,F7.2)&#x27;) &#x27;    h = 0.1  ：&#x27;, e2, &#x27;   誤差比 = &#x27;, e1/e2
+    write(*,&#x27;(A,ES12.3,A,F7.2)&#x27;) &#x27;    h = 0.05 ：&#x27;, e3, &#x27;   誤差比 = &#x27;, e2/e3
+    write(*,&#x27;(A,ES12.3,A,F7.2)&#x27;) &#x27;    h = 0.025：&#x27;, e4, &#x27;   誤差比 = &#x27;, e3/e4
+    write(*,&#x27;(A)&#x27;) &#x27;    （四階方法：步長減半，誤差比應接近 2^4 = 16）&#x27;
+  end do
+end program rk4_ode</pre></details>
+<details><summary>verify_exact.py（Python：檢查解析解）</summary><pre>&quot;&quot;&quot;獨立驗算：確認三個解析解真的滿足方程式與初始條件（導數為手算的公式）。
+用法：python3 verify_exact.py
+&quot;&quot;&quot;
+from math import exp, sin, cos
+
+def p2(x):  # y = -e^(-x) + 2e^(-2x) + 2x，回傳 [y, y&#x27;, y&#x27;&#x27;]
+    return [-exp(-x) + 2*exp(-2*x) + 2*x, exp(-x) - 4*exp(-2*x) + 2, -exp(-x) + 8*exp(-2*x)]
+
+def p3(x):  # y = 0.8e^(-x) + 0.2cos2x + 0.4sin2x，回傳 [y, y&#x27;, y&#x27;&#x27;, y&#x27;&#x27;&#x27;]
+    return [0.8*exp(-x) + 0.2*cos(2*x) + 0.4*sin(2*x),
+            -0.8*exp(-x) - 0.4*sin(2*x) + 0.8*cos(2*x),
+            0.8*exp(-x) - 0.8*cos(2*x) - 1.6*sin(2*x),
+            -0.8*exp(-x) + 1.6*sin(2*x) - 3.2*cos(2*x)]
+
+def p4(x):  # y = cos x + cos2x + 2，回傳 [y, y&#x27;, y&#x27;&#x27;, y&#x27;&#x27;&#x27;, y&#x27;&#x27;&#x27;&#x27;]
+    return [cos(x) + cos(2*x) + 2, -sin(x) - 2*sin(2*x), -cos(x) - 4*cos(2*x),
+            sin(x) + 8*sin(2*x), cos(x) + 16*cos(2*x)]
+
+cases = [
+    (&quot;二階 y&#x27;&#x27;+3y&#x27;+2y=4x+6&quot;, p2, lambda x, d: d[2] + 3*d[1] + 2*d[0] - (4*x + 6), [1, -1]),
+    (&quot;三階 y&#x27;&#x27;&#x27;+y&#x27;&#x27;+4y&#x27;+4y=0&quot;, p3, lambda x, d: d[3] + d[2] + 4*d[1] + 4*d[0], [1, 0, 0]),
+    (&quot;四階 y&#x27;&#x27;&#x27;&#x27;+5y&#x27;&#x27;+4y=8&quot;, p4, lambda x, d: d[4] + 5*d[2] + 4*d[0] - 8, [4, 0, -5, 0]),
+]
+ok = True
+for name, f, res, ic in cases:
+    r = max(abs(res(x, f(x))) for x in [i * 0.01 for i in range(201)])
+    c = max(abs(a - b) for a, b in zip(f(0.0), ic))
+    good = r &lt; 1e-12 and c &lt; 1e-12
+    ok &amp;= good
+    print(f&quot;{name}：方程式殘差最大 {r:.1e}，初始條件差距 {c:.1e} → {&#x27;PASS&#x27; if good else &#x27;FAIL&#x27;}&quot;)
+print(&quot;解析解驗算：&quot;, &quot;全部 PASS&quot; if ok else &quot;有 FAIL&quot;)</pre></details>
+<details><summary>完整終端機輸出 run_log.txt</summary><pre>$ gfortran -Wall -Wextra -o rk4_ode rk4_ode.f90
+exit code: 0
+$ ./rk4_ode
+
+========== 2 階常微分方程式 ==========
+方程式：y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6
+初始條件：y(0)=1, y&#x27;(0)=-1
+解析解：y = -e^(-x) + 2e^(-2x) + 2x
+改寫成 2 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2
+      x        RK4 y(x)        解析解 y(x)      |誤差|
+    0.00     1.0000000000     1.0000000000   0.000E+00
+  （第 1 步 x=0 → x=h 的 k 值，依序對應 y, y&#x27;, y&#x27;&#x27;, ...）
+    k1 =   -1.00000000   7.00000000
+    k2 =   -0.65000000   6.25000000
+    k3 =   -0.68750000   6.32750000
+    k4 =   -0.36725000   5.63925000
+    0.20     0.9219176408     0.9219093390   8.302E-06
+    0.40     1.0283489680     1.0283378822   1.109E-05
+    0.60     1.2535878802     1.2535767877   1.109E-05
+    0.80     1.5544739269     1.5544640719   9.855E-06
+    1.00     1.9027993224     1.9027911253   8.197E-06
+    1.20     2.2802482290     2.2802416947   6.534E-06
+    1.40     2.6750282147     2.6750231613   5.053E-06
+    1.60     3.0796317083     3.0796278900   3.818E-06
+    1.80     3.4893513872     3.4893485567   2.831E-06
+    2.00     3.9012980583     3.9012959945   2.064E-06
+  收斂檢查（x = 2 的誤差）：
+    h = 0.2  ：   3.945E-05
+    h = 0.1  ：   2.064E-06   誤差比 =   19.12
+    h = 0.05 ：   1.180E-07   誤差比 =   17.48
+    h = 0.025：   7.057E-09   誤差比 =   16.73
+    （四階方法：步長減半，誤差比應接近 2^4 = 16）
+
+========== 3 階常微分方程式 ==========
+方程式：y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0
+初始條件：y(0)=1, y&#x27;(0)=0, y&#x27;&#x27;(0)=0
+解析解：y = 0.8e^(-x) + 0.2cos(2x) + 0.4sin(2x)
+改寫成 3 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2
+      x        RK4 y(x)        解析解 y(x)      |誤差|
+    0.00     1.0000000000     1.0000000000   0.000E+00
+  （第 1 步 x=0 → x=h 的 k 值，依序對應 y, y&#x27;, y&#x27;&#x27;, ...）
+    k1 =    0.00000000   0.00000000  -4.00000000
+    k2 =    0.00000000  -0.20000000  -3.80000000
+    k3 =   -0.01000000  -0.19000000  -3.77000000
+    k4 =   -0.01900000  -0.37700000  -3.54300000
+    0.20     0.9949624287     0.9949641382   1.710E-06
+    0.40     0.9625378336     0.9625398151   1.981E-06
+    0.60     0.8843362052     0.8843364942   2.889E-07
+    0.80     0.7534560243     0.7534527081   3.316E-06
+    1.00     0.5748013386     0.5747931564   8.182E-06
+    1.20     0.3636750748     0.3636618986   1.318E-05
+    1.40     0.1428452859     0.1428283631   1.692E-05
+    1.60    -0.0614732823    -0.0614913981   1.812E-05
+    1.80    -0.2241049127    -0.2241207500   1.584E-05
+    2.00    -0.3251716772    -0.3251814957   9.818E-06
+  收斂檢查（x = 2 的誤差）：
+    h = 0.2  ：   2.130E-04
+    h = 0.1  ：   9.818E-06   誤差比 =   21.69
+    h = 0.05 ：   4.977E-07   誤差比 =   19.73
+    h = 0.025：   2.740E-08   誤差比 =   18.17
+    （四階方法：步長減半，誤差比應接近 2^4 = 16）
+
+========== 4 階常微分方程式 ==========
+方程式：y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8
+初始條件：y(0)=4, y&#x27;(0)=0, y&#x27;&#x27;(0)=-5, y&#x27;&#x27;&#x27;(0)=0
+解析解：y = cos(x) + cos(2x) + 2
+改寫成 4 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2
+      x        RK4 y(x)        解析解 y(x)      |誤差|
+    0.00     4.0000000000     4.0000000000   0.000E+00
+  （第 1 步 x=0 → x=h 的 k 值，依序對應 y, y&#x27;, y&#x27;&#x27;, ...）
+    k1 =    0.00000000  -5.00000000   0.00000000  17.00000000
+    k2 =   -0.25000000  -5.00000000   0.85000000  17.00000000
+    k3 =   -0.25000000  -4.95750000   0.85000000  16.83750000
+    k4 =   -0.49575000  -4.91500000   1.68375000  16.67500000
+    0.20     3.9011288239     3.9011275718   1.252E-06
+    0.40     3.6177741175     3.6177677034   6.414E-06
+    0.60     3.1877073550     3.1876933694   1.399E-05
+    0.80     2.6675287486     2.6675071870   2.156E-05
+    1.00     2.1241818733     2.1241554693   2.640E-05
+    1.20     1.6249901577     1.6249640389   2.612E-05
+    1.40     1.2277640933     1.2277448022   1.929E-05
+    1.60     0.9725116424     0.9725057019   5.940E-06
+    1.80     0.8760271739     0.8760394890   1.232E-05
+    2.00     0.9301771050     0.9302095426   3.244E-05
+  收斂檢查（x = 2 的誤差）：
+    h = 0.2  ：   4.010E-04
+    h = 0.1  ：   3.244E-05   誤差比 =   12.36
+    h = 0.05 ：   2.236E-06   誤差比 =   14.51
+    h = 0.025：   1.459E-07   誤差比 =   15.33
+    （四階方法：步長減半，誤差比應接近 2^4 = 16）</pre></details>
+<p class="muted">原始檔：<a href="rk4_ode.f90">rk4_ode.f90</a> ｜ <a href="verify_exact.py">verify_exact.py</a> ｜ <a href="run_log.txt">run_log.txt</a> ｜ <a href="verify_log.txt">verify_log.txt</a></p>
+</section>
+
+</main></body></html>
