@@ -50,6 +50,7 @@ blockquote{margin:6px 0;padding:8px 12px;border-left:3px solid var(--accent);bac
 <p class="q">使用隆巨-庫塔方法求解任意二階三階四階常微分方程式(自行產生題目)，并做驗算。過程答案貼在網上。</p>
 <p class="muted">（題目依作業截圖逐字照錄；「隆巨-庫塔」即 Runge-Kutta 法。）</p>
 <p>自行產生的三個題目都選有解析解的方程式，這樣可以把 RK4 的數值結果和正確答案比對。</p>
+<div class="srcnote"><b>rk4 來源說明：</b>本頁的 RK4 副程式 <code>rk4_step</code> <b>由 AI 自行撰寫，並非 Numerical Recipes 官方原始碼</b>，也沒有呼叫任何 Numerical Recipes 程式庫（只用 gfortran 編譯 <code>rk4_ode.f90</code> 這一個檔案）。演算法是古典四階隆巨-庫塔法，和 W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, <i>Numerical Recipes in Fortran 77</i>, 2nd ed., Cambridge University Press, 1992，<b>§16.1 Runge-Kutta Method</b> 的 <code>rk4</code> 相同。與官方 Fortran 77 版的差異見下方「作法 → 6. 與 Numerical Recipes 官方 rk4 的差異」。</div>
 </section>
 
 <section><h2>答案總覽（x = 2）</h2>
@@ -78,6 +79,18 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 <h3>5. 編譯與執行</h3>
 <pre>gfortran -Wall -Wextra -o rk4_ode rk4_ode.f90
 ./rk4_ode</pre>
+<h3>6. 與 Numerical Recipes 官方 rk4 的差異</h3>
+<div class="tw"><table><tr><th>項目</th><th>NR in Fortran 77 §16.1 的 rk4</th><th>本頁的 rk4_step</th></tr>
+<tr><td>來源</td><td>官方原始碼（需購買授權）</td><td>AI 自行撰寫</td></tr>
+<tr><td>演算法</td><td>古典四階 RK：k1～k4，以 1/6、2/6、2/6、1/6 加權</td><td>相同</td></tr>
+<tr><td>呼叫介面</td><td><code>rk4(y,dydx,n,x,h,yout,derivs)</code></td><td><code>rk4_step(x, y, h, show)</code></td></tr>
+<tr><td>k1（起點斜率）</td><td>由呼叫者先算好，以 <code>dydx</code> 傳入</td><td>在副程式內呼叫 <code>deriv</code> 計算</td></tr>
+<tr><td>結果存放</td><td>另存到 <code>yout</code>，<code>y</code> 不變</td><td>直接覆寫 <code>y</code></td></tr>
+<tr><td>方程式</td><td><code>derivs</code> 以外部副程式引數傳入</td><td>模組內固定的 <code>deriv</code></td></tr>
+<tr><td>陣列大小</td><td>固定上限 <code>NMAX</code> 的工作陣列</td><td>依 <code>y</code> 的長度自動配置</td></tr>
+<tr><td>數值精度</td><td>單精度 <code>REAL</code>（約 7 位有效數字）</td><td>雙精度 <code>real(8)</code>（約 16 位有效數字）</td></tr>
+<tr><td>其他</td><td>不印中間值</td><td>可印出第 1 步的 k1～k4</td></tr></table></div>
+<p class="muted">左欄依書中公開的介面說明整理；手邊沒有官方原始碼可以逐行比對，這一欄<b>尚未驗證</b>。兩者公式相同，所以理論上的截斷誤差相同（四階）。若改用單精度，x = 2 的誤差可能被約 10⁻⁷ 的捨入誤差蓋過，收斂比不一定接近 16；這只是推測，<b>尚未驗證</b>。</p>
 </section>
 
 <section><h2>二階：y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6</h2>
@@ -213,7 +226,7 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 
 <section><h2>完整解題過程（依時間順序）</h2>
 <p>以下是 AI 實際解這一題的每一步。<span class="nb">整理</span></p>
-<div class="tw"><table><tr><th>步驟</th><th>做了什麼</th><th>實際結果</th></tr><tr><td>1</td><td>自行設計三個有解析解的題目（二階有非齊次項、三階齊次、四階有常數項），先手算確認解析解與初始條件</td><td>—</td></tr><tr><td>2</td><td>寫 <code>rk4_ode.f90</code>：n 階改寫成 n 個一階方程式，RK4 從 x = 0 算到 2（h = 0.1），印出第 1 步的 k1～k4、每 0.2 的結果與誤差，再做收斂檢查</td><td>第一次編譯就成功，exit 0，沒有警告</td></tr><tr><td>3</td><td>執行</td><td>x = 2 的誤差：二階 2.064E-06、三階 9.818E-06、四階 3.244E-05；誤差比（h = 0.2→0.1→0.05）：19.12、17.48／21.69、19.73／12.36、14.51</td></tr><tr><td>4</td><td>加入 h = 0.025，讓誤差比趨近 16 的趨勢更清楚</td><td>最後一個誤差比：二階 16.73、三階 18.17、四階 15.33</td></tr><tr><td>5</td><td>寫 <code>verify_exact.py</code>：把解析解代回方程式與初始條件</td><td>殘差 1.8e-15、8.9e-16、3.6e-15，初始條件差距 0，全部 PASS</td></tr><tr><td>6</td><td>手算核對第 1 步</td><td>二階題 k1 = (−1, 7)，與程式輸出相同</td></tr><tr><td>7</td><td>產生網頁、瀏覽器實測</td><td>沒有 JavaScript 錯誤、手機寬度不會左右捲動、本地連結都有效</td></tr><tr><td>8</td><td>提交 <code>11163e0</code>、建立 PR #4</td><td>與第 1 題同一個 PR；合併成功（<code>c4c5bda</code>），網站第 10 次發布 success</td></tr></table></div>
+<div class="tw"><table><tr><th>步驟</th><th>做了什麼</th><th>實際結果</th></tr><tr><td>1</td><td>自行設計三個有解析解的題目（二階有非齊次項、三階齊次、四階有常數項），先手算確認解析解與初始條件</td><td>—</td></tr><tr><td>2</td><td>寫 <code>rk4_ode.f90</code>：n 階改寫成 n 個一階方程式，RK4 從 x = 0 算到 2（h = 0.1），印出第 1 步的 k1～k4、每 0.2 的結果與誤差，再做收斂檢查</td><td>第一次編譯就成功，exit 0，沒有警告</td></tr><tr><td>3</td><td>執行</td><td>x = 2 的誤差：二階 2.064E-06、三階 9.818E-06、四階 3.244E-05；誤差比（h = 0.2→0.1→0.05）：19.12、17.48／21.69、19.73／12.36、14.51</td></tr><tr><td>4</td><td>加入 h = 0.025，讓誤差比趨近 16 的趨勢更清楚</td><td>最後一個誤差比：二階 16.73、三階 18.17、四階 15.33</td></tr><tr><td>5</td><td>寫 <code>verify_exact.py</code>：把解析解代回方程式與初始條件</td><td>殘差 1.8e-15、8.9e-16、3.6e-15，初始條件差距 0，全部 PASS</td></tr><tr><td>6</td><td>手算核對第 1 步</td><td>二階題 k1 = (−1, 7)，與程式輸出相同</td></tr><tr><td>7</td><td>產生網頁、瀏覽器實測</td><td>沒有 JavaScript 錯誤、手機寬度不會左右捲動、本地連結都有效</td></tr><tr><td>8</td><td>提交 <code>11163e0</code>、建立 PR #4</td><td>與第 1 題同一個 PR；合併成功（<code>c4c5bda</code>），網站第 10 次發布 success</td></tr><tr><td>9</td><td>學生要求確認是否使用 NR §16.1 官方 rk4：檢查原始碼、編譯指令與整個 Git 紀錄，並搜尋環境中的檔案</td><td><code>rk4_step</code> 是 AI 自行撰寫；程式只有 <code>use odes</code>（同檔案內的模組），編譯只有 <code>rk4_ode.f90</code> 一個檔、沒有連結任何程式庫；環境與 Git 紀錄裡都沒有 NR 原始碼</td></tr><tr><td>10</td><td>在程式開頭與本頁加註來源說明、與官方版差異表；只改註解，重新編譯並執行</td><td>exit 0；執行輸出與 <code>run_log.txt</code>、解析解驗算與 <code>verify_log.txt</code> 完全相同</td></tr></table></div>
 </section>
 
 <section><h2>我與 AI 的對話紀錄</h2>
@@ -237,12 +250,32 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 <ul><li>建立完整對話檔 <code>gaussj_rk4_dialogue.md</code>，並在本頁加入「完整解題過程」與本區塊。</li>
 <li>題目引文改成與作業截圖逐字相同。</li>
 <li>本輪 AI 回覆原文寫入檔案時尚未送出，請以學生保存的原始對話為準。</li></ul>
+<div class="who">我的提問（第 18 輪）<span class="xb">原文</span></div>
+<blockquote>〔附作業截圖：「龍格-庫塔法」〕改成隆巨-庫塔</blockquote>
+<div class="who">AI 的處理 <span class="nb">整理</span></div>
+<ul><li>本頁、程式註解和對話紀錄中的「龍格-庫塔」全部改成「隆巨-庫塔」。</li></ul>
+<div class="who">我的提問（第 23 輪）<span class="xb">原文</span></div>
+<blockquote>請幫我確認第二題的 RK4 程式是否使用 Numerical Recipes 第 16.1 節官方提供的 rk4 副程式，還是由你自行撰寫的版本？<br>請檢查以下項目：<br>1. Fortran 原始碼及副程式來源。<br>2. 是否實際呼叫 Numerical Recipes 官方程式庫。<br>3. 與官方版本的演算法、參數及數值精度有何差異。<br>4. 如果是自行撰寫的版本，請和第一題一樣，在網頁、程式註解及 AI 對話紀錄中明確標示來源，並保留原有的計算結果及網頁格式。</blockquote>
+<div class="who">AI 的處理 <span class="nb">整理</span></div>
+<ul><li>檢查結果：<code>rk4_step</code> 是 AI 自行撰寫，沒有呼叫 Numerical Recipes 程式庫。</li>
+<li>在本頁題目下方加上「rk4 來源說明」，在「作法」加上與官方版的差異表，程式開頭加上同樣的註解。</li>
+<li>只改註解，重新編譯與驗算，結果與原紀錄完全相同。</li>
+<li>本輪 AI 回覆原文寫入時尚未送出，請以學生保存的原始對話為準。</li></ul>
 </section>
 
 <section><h2>程式碼</h2>
 <details open><summary>rk4_ode.f90（Fortran：RK4 與三個題目）</summary><pre>! 用四階隆巨-庫塔法（RK4）求解二階、三階、四階常微分方程式，並與解析解比對驗算
 ! 編譯：gfortran -Wall -Wextra -o rk4_ode rk4_ode.f90
 ! 執行：./rk4_ode
+!
+! 【來源說明】本程式中的 rk4_step 副程式由 AI 自行撰寫，並非 Numerical Recipes 官方原始碼，
+!   也沒有呼叫任何 Numerical Recipes 程式庫（只用 gfortran 編譯這一個檔案）。
+!   演算法：古典四階隆巨-庫塔法，與 W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery,
+!   Numerical Recipes in Fortran 77, 2nd ed., Cambridge University Press, 1992,
+!   §16.1 Runge-Kutta Method 的 rk4 相同（同樣的 k1~k4 與 1/6 加權）。
+!   與官方 Fortran 77 版的差異：官方介面為 rk4(y,dydx,n,x,h,yout,derivs)、單精度 REAL；
+!   本程式為 rk4_step(x, y, h, show)、雙精度 real(8)，k1 在副程式內計算，結果直接覆寫 y，
+!   方程式由模組內的 deriv 提供（不以引數傳入），另可印出第 1 步的 k1~k4。
 !
 ! 做法：n 階方程式令 y1 = y, y2 = y&#x27;, ..., yn = y^(n-1)，改寫成 n 個一階方程式組 Y&#x27; = F(x, Y)，
 !       再用 RK4 一步一步往前推：
