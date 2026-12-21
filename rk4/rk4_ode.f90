@@ -2,6 +2,15 @@
 ! 編譯：gfortran -Wall -Wextra -o rk4_ode rk4_ode.f90
 ! 執行：./rk4_ode
 !
+! 【來源說明】本程式中的 rk4_step 副程式由 AI 自行撰寫，並非 Numerical Recipes 官方原始碼，
+!   也沒有呼叫任何 Numerical Recipes 程式庫（只用 gfortran 編譯這一個檔案）。
+!   演算法：古典四階隆巨-庫塔法，與 W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery,
+!   Numerical Recipes in Fortran 77, 2nd ed., Cambridge University Press, 1992,
+!   §16.1 Runge-Kutta Method 的 rk4 相同（同樣的 k1~k4 與 1/6 加權）。
+!   與官方 Fortran 77 版的差異：官方介面為 rk4(y,dydx,n,x,h,yout,derivs)、單精度 REAL；
+!   本程式為 rk4_step(x, y, h, show)、雙精度 real(8)，k1 在副程式內計算，結果直接覆寫 y，
+!   方程式由模組內的 deriv 提供（不以引數傳入），另可印出第 1 步的 k1~k4。
+!
 ! 做法：n 階方程式令 y1 = y, y2 = y', ..., yn = y^(n-1)，改寫成 n 個一階方程式組 Y' = F(x, Y)，
 !       再用 RK4 一步一步往前推：
 !         k1 = F(x,       Y)
