@@ -31,6 +31,14 @@ details{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:
 summary{cursor:pointer;font-weight:600}
 a{color:var(--accent)}
 .muted{color:var(--muted);font-size:.88rem}
+.xb,.nb{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;vertical-align:middle;margin-left:4px}
+.xb{background:#fef7e0;color:#8a5a00}.nb{background:var(--code);color:var(--muted);border:1px solid var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .xb{background:#3a2f12;color:#fdd663}}
+blockquote{margin:6px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--code);border-radius:0 8px 8px 0;font-size:.92rem}
+.who{font-weight:700;margin-top:12px}
+.err{color:var(--bad);font-weight:700}
+.dlink{background:var(--verbg);color:var(--verfg);padding:8px 12px;border-radius:8px}
+
 </style>
 </head>
 <body><main>
@@ -38,7 +46,8 @@ a{color:var(--accent)}
 <p class="sub">姓名：熊振勛 ｜ 學號：414210087 ｜ <a href="../">回到作業首頁</a> ｜ GitHub：<a href="https://github.com/Samuel950910/midterm-exam">Samuel950910/midterm-exam</a></p>
 
 <section><h2>題目</h2>
-<p class="q">使用龍格-庫塔方法求解任意二階、三階、四階常微分方程式（自行產生題目），並做驗算。過程答案貼在網上。</p>
+<p class="q">使用隆巨-庫塔方法求解任意二階三階四階常微分方程式(自行產生題目)，并做驗算。過程答案貼在網上。</p>
+<p class="muted">（題目依作業截圖逐字照錄；「隆巨-庫塔」即龍格-庫塔 Runge-Kutta 法。）</p>
 <p>自行產生的三個題目都選有解析解的方程式，這樣可以把 RK4 的數值結果和正確答案比對。</p>
 </section>
 
@@ -199,6 +208,34 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 三階 y&#x27;&#x27;&#x27;+y&#x27;&#x27;+4y&#x27;+4y=0：方程式殘差最大 8.9e-16，初始條件差距 0.0e+00 → PASS
 四階 y&#x27;&#x27;&#x27;&#x27;+5y&#x27;&#x27;+4y=8：方程式殘差最大 3.6e-15，初始條件差距 0.0e+00 → PASS
 解析解驗算： 全部 PASS</pre>
+</section>
+
+<section><h2>完整解題過程（依時間順序）</h2>
+<p>以下是 AI 實際解這一題的每一步。<span class="nb">整理</span></p>
+<div class="tw"><table><tr><th>步驟</th><th>做了什麼</th><th>實際結果</th></tr><tr><td>1</td><td>自行設計三個有解析解的題目（二階有非齊次項、三階齊次、四階有常數項），先手算確認解析解與初始條件</td><td>—</td></tr><tr><td>2</td><td>寫 <code>rk4_ode.f90</code>：n 階改寫成 n 個一階方程式，RK4 從 x = 0 算到 2（h = 0.1），印出第 1 步的 k1～k4、每 0.2 的結果與誤差，再做收斂檢查</td><td>第一次編譯就成功，exit 0，沒有警告</td></tr><tr><td>3</td><td>執行</td><td>x = 2 的誤差：二階 2.064E-06、三階 9.818E-06、四階 3.244E-05；誤差比（h = 0.2→0.1→0.05）：19.12、17.48／21.69、19.73／12.36、14.51</td></tr><tr><td>4</td><td>加入 h = 0.025，讓誤差比趨近 16 的趨勢更清楚</td><td>最後一個誤差比：二階 16.73、三階 18.17、四階 15.33</td></tr><tr><td>5</td><td>寫 <code>verify_exact.py</code>：把解析解代回方程式與初始條件</td><td>殘差 1.8e-15、8.9e-16、3.6e-15，初始條件差距 0，全部 PASS</td></tr><tr><td>6</td><td>手算核對第 1 步</td><td>二階題 k1 = (−1, 7)，與程式輸出相同</td></tr><tr><td>7</td><td>產生網頁、瀏覽器實測</td><td>沒有 JavaScript 錯誤、手機寬度不會左右捲動、本地連結都有效</td></tr><tr><td>8</td><td>提交 <code>11163e0</code>、建立 PR #4</td><td>與第 1 題同一個 PR；合併成功（<code>c4c5bda</code>），網站第 10 次發布 success</td></tr></table></div>
+</section>
+
+<section><h2>我與 AI 的對話紀錄</h2>
+<p><span class="xb">原文</span> 是對話中實際的文字，<span class="xb">節錄</span> 只摘錄一部分，<span class="nb">整理</span> 是事後補寫的說明。</p>
+<p class="dlink">完整對話（含 AI 每一段回覆原文與缺漏標示）：<a href="../gaussj_rk4_dialogue.md">gaussj_rk4_dialogue.md</a>（純文字）｜<a href="https://github.com/Samuel950910/midterm-exam/blob/claude/intelligent-shannon-9wamr9/gaussj_rk4_dialogue.md">在 GitHub 上排版閱讀</a></p>
+<div class="who">我的提問（第 15 輪）<span class="xb">原文</span></div>
+<blockquote>〔圖片：作業題目截圖〕告訴我如何做這兩題，分別做兩個網址，像是前面用的一樣</blockquote>
+
+<div class="who">AI 回覆（第 15 輪，與第 2 題有關的部分）<span class="xb">節錄（原文為英文）</span></div>
+<blockquote>Now Question 2: the RK4 (4th-order Runge-Kutta) program. I made up 2nd-, 3rd-, and 4th-order equations with known exact solutions so the results can be checked against them.</blockquote>
+<blockquote>All three problems work: RK4 differs from the exact solution by only about 10⁻⁵ to 10⁻⁶. As the step size halves, the error ratio approaches 16, which fits a 4th-order method. I'll add one more step size (h = 0.025) so the trend toward 16 is clearer. I'll also write a Python script to check that the three exact solutions really satisfy their equations and initial conditions, so we're not comparing against a wrong answer.</blockquote>
+<blockquote><b>Halving the step size:</b> the error ratio should approach 16 for a 4th-order method. …… <b>Exact solutions are correct:</b> Python substituted each one back into its equation and initial conditions. The residual is about 10⁻¹⁵, so all PASS.</blockquote>
+<div class="who">第 16 輪 <span class="xb">原文</span></div>
+<blockquote>Merged PR 4</blockquote>
+<blockquote>I checked GitHub: <b>PR #4 is not merged yet.</b> …… The most likely cause is that you clicked the first green button but not the second one.</blockquote>
+<div class="who">合併後 AI 的確認 <span class="xb">節錄</span></div>
+<blockquote>PR #4 is merged and the site has been republished. …… GitHub's 10th site publish used <code>c4c5bda</code>, finished at 01:02:16 UTC, and succeeded.</blockquote>
+<div class="who">我的提問（第 17 輪）<span class="xb">原文</span></div>
+<blockquote>將我與你的對話紀錄與你分別解決兩個問題的全過程都放上去</blockquote>
+<div class="who">AI 的處理 <span class="nb">整理</span></div>
+<ul><li>建立完整對話檔 <code>gaussj_rk4_dialogue.md</code>，並在本頁加入「完整解題過程」與本區塊。</li>
+<li>題目引文改成與作業截圖逐字相同。</li>
+<li>本輪 AI 回覆原文寫入檔案時尚未送出，請以學生保存的原始對話為準。</li></ul>
 </section>
 
 <section><h2>程式碼</h2>
