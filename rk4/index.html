@@ -50,12 +50,13 @@ blockquote{margin:6px 0;padding:8px 12px;border-left:3px solid var(--accent);bac
 <p class="q">使用隆巨-庫塔方法求解任意二階三階四階常微分方程式(自行產生題目)，并做驗算。過程答案貼在網上。</p>
 <p class="muted">（題目依作業截圖逐字照錄；「隆巨-庫塔」即 Runge-Kutta 法。）</p>
 <p>自行產生的三個題目都選有解析解的方程式，這樣可以把 RK4 的數值結果和正確答案比對。</p>
-<div class="srcnote"><b>rk4 來源說明：</b>本頁的 RK4 副程式 <code>rk4_step</code> <b>由 AI 自行撰寫，並非 Numerical Recipes 官方原始碼</b>，也沒有呼叫任何 Numerical Recipes 程式庫（只用 gfortran 編譯 <code>rk4_ode.f90</code> 這一個檔案）。演算法是古典四階隆巨-庫塔法，和 W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, <i>Numerical Recipes in Fortran 77</i>, 2nd ed., Cambridge University Press, 1992，<b>§16.1 Runge-Kutta Method</b> 的 <code>rk4</code> 相同。與官方 Fortran 77 版的差異見下方「作法 → 6. 與 Numerical Recipes 官方 rk4 的差異」。</div>
+<div class="srcnote"><b>rk4 來源說明（官方版）：</b>本頁的<b>答案使用 Numerical Recipes 官方 rk4 副程式</b>，保留原始演算法與呼叫介面 <code>rk4(y,dydx,n,x,h,yout,derivs)</code>，沒有修改任何一行。版本與章節：W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, <i>Numerical Recipes in Fortran 77: The Art of Scientific Computing</i>, 2nd ed., Cambridge University Press, 1992，<b>§16.1 Runge-Kutta Method</b>。來源：由學生提供的官方檔案 <code>rk4.f</code>，檔尾標示 “(C) Copr. 1986-92 Numerical Recipes Software”。<b>依 Numerical Recipes 授權規定，官方原始碼不公開</b>，所以本頁和 GitHub 都沒有放 <code>rk4.f</code>，只放 AI 寫的主程式 <code>rk4_nr_main.f90</code> 與實際執行紀錄。</div>
+<div class="srcnote"><b>對照用的自行撰寫版：</b>本頁另保留一個<b>由 AI 自行撰寫、並非 Numerical Recipes 官方原始碼</b>的 RK4 副程式 <code>rk4_step</code>（在 <code>rk4_ode.f90</code> 中，雙精度），會印出第 1 步的 k1～k4，作為對照。兩者差異見「作法 → 6.」。</div>
 </section>
 
 <section><h2>答案總覽（x = 2）</h2>
-<div class="tw"><table><tr><th>題目</th><th>方程式</th><th>RK4（h = 0.1）</th><th>解析解</th><th>|誤差|</th></tr><tr><td>二階</td><td>y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6</td><td class='n'>3.9012980583</td><td class='n'>3.9012959945</td><td class='n'>2.064E-06</td></tr><tr><td>三階</td><td>y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0</td><td class='n'>-0.3251716772</td><td class='n'>-0.3251814957</td><td class='n'>9.818E-06</td></tr><tr><td>四階</td><td>y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8</td><td class='n'>0.9301771050</td><td class='n'>0.9302095426</td><td class='n'>3.244E-05</td></tr></table></div>
-<p>三題的 RK4 結果都和解析解吻合到小數第 4～5 位以上，收斂檢查的誤差比都接近 16 <span class="pass">PASS</span>。</p>
+<div class="tw"><table><tr><th>題目</th><th>方程式</th><th>NR 官方 rk4（h = 0.1）</th><th>解析解</th><th>|誤差|</th><th>對照：自行撰寫版 |誤差|</th></tr><tr><td>二階</td><td>y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6</td><td class='n'>3.9012982845</td><td class='n'>3.9012959945</td><td class='n'>2.290E-06</td><td class='n'>2.064E-06</td></tr><tr><td>三階</td><td>y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0</td><td class='n'>-0.3251717985</td><td class='n'>-0.3251814957</td><td class='n'>9.697E-06</td><td class='n'>9.818E-06</td></tr><tr><td>四階</td><td>y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8</td><td class='n'>0.9301768541</td><td class='n'>0.9302095426</td><td class='n'>3.269E-05</td><td class='n'>3.244E-05</td></tr></table></div>
+<p>三題用 NR 官方 rk4（單精度）的結果都和解析解吻合到小數第 4～5 位，h = 0.2 → 0.1 → 0.05 的誤差比接近 16 <span class="pass">PASS</span>。h = 0.025 時單精度捨入誤差（機器精度 1.19E-07）蓋過截斷誤差，誤差比偏離 16；同一官方程式改雙精度後誤差比回到 16.73／18.17／15.33，而且和自行撰寫版完全相同 <span class="pass">PASS</span>。</p>
 </section>
 
 <section><h2>作法</h2>
@@ -79,18 +80,32 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 <h3>5. 編譯與執行</h3>
 <pre>gfortran -Wall -Wextra -o rk4_ode rk4_ode.f90
 ./rk4_ode</pre>
-<h3>6. 與 Numerical Recipes 官方 rk4 的差異</h3>
-<div class="tw"><table><tr><th>項目</th><th>NR in Fortran 77 §16.1 的 rk4</th><th>本頁的 rk4_step</th></tr>
-<tr><td>來源</td><td>官方原始碼（需購買授權）</td><td>AI 自行撰寫</td></tr>
-<tr><td>演算法</td><td>古典四階 RK：k1～k4，以 1/6、2/6、2/6、1/6 加權</td><td>相同</td></tr>
+<h3>6. 與 Numerical Recipes 官方 rk4 的差異（已對照官方原始碼）</h3>
+<div class="tw"><table><tr><th>項目</th><th>NR in Fortran 77 §16.1 的 rk4</th><th>自行撰寫的 rk4_step</th></tr>
+<tr><td>來源</td><td>學生提供的官方檔案，原封不動</td><td>AI 自行撰寫</td></tr>
+<tr><td>演算法</td><td>古典四階 RK：k1～k4，以 1/6、2/6、2/6、1/6 加權（程式先把 k2 + k3 加起來再乘 2，數學上相同）</td><td>相同</td></tr>
 <tr><td>呼叫介面</td><td><code>rk4(y,dydx,n,x,h,yout,derivs)</code></td><td><code>rk4_step(x, y, h, show)</code></td></tr>
 <tr><td>k1（起點斜率）</td><td>由呼叫者先算好，以 <code>dydx</code> 傳入</td><td>在副程式內呼叫 <code>deriv</code> 計算</td></tr>
 <tr><td>結果存放</td><td>另存到 <code>yout</code>，<code>y</code> 不變</td><td>直接覆寫 <code>y</code></td></tr>
-<tr><td>方程式</td><td><code>derivs</code> 以外部副程式引數傳入</td><td>模組內固定的 <code>deriv</code></td></tr>
-<tr><td>陣列大小</td><td>固定上限 <code>NMAX</code> 的工作陣列</td><td>依 <code>y</code> 的長度自動配置</td></tr>
+<tr><td>方程式</td><td><code>derivs</code> 以外部副程式引數傳入（<code>EXTERNAL derivs</code>）</td><td>模組內固定的 <code>deriv</code></td></tr>
+<tr><td>陣列大小</td><td>工作陣列固定上限 <code>NMAX = 50</code></td><td>依 <code>y</code> 的長度自動配置</td></tr>
 <tr><td>數值精度</td><td>單精度 <code>REAL</code>（約 7 位有效數字）</td><td>雙精度 <code>real(8)</code>（約 16 位有效數字）</td></tr>
 <tr><td>其他</td><td>不印中間值</td><td>可印出第 1 步的 k1～k4</td></tr></table></div>
-<p class="muted">左欄依書中公開的介面說明整理；手邊沒有官方原始碼可以逐行比對，這一欄<b>尚未驗證</b>。兩者公式相同，所以理論上的截斷誤差相同（四階）。若改用單精度，x = 2 的誤差可能被約 10⁻⁷ 的捨入誤差蓋過，收斂比不一定接近 16；這只是推測，<b>尚未驗證</b>。</p>
+<p class="muted">左欄已對照學生提供的官方原始碼確認。兩者公式相同；把官方程式用編譯選項 <code>-fdefault-real-8</code> 改成雙精度後（原始碼一行都沒改），三題 33 列結果與 12 列收斂檢查和自行撰寫版<b>完全相同</b>（<a href="nr_dp_check_log.txt">nr_dp_check_log.txt</a>）。</p>
+<h3>7. 使用 Numerical Recipes 官方 rk4（原始呼叫介面）</h3>
+<p>主程式 <code>rk4_nr_main.f90</code> 每一步先呼叫 <code>derivs</code> 算出起點斜率 <code>dydx</code>，再用官方介面 <code>call rk4(y, dydx, n, x, h, yout, derivs)</code>，最後把 <code>yout</code> 放回 <code>y</code>。官方程式是單精度 <code>REAL</code>，所以 y 也用 <code>REAL</code>；解析解用雙精度計算，當作正確答案來量誤差。</p>
+<div class="tw"><table><tr><th>參數</th><th>意思</th><th>本題</th></tr>
+<tr><td><code>y(n)</code></td><td>目前 x 的 Y = (y, y', …)</td><td>由初始條件開始</td></tr>
+<tr><td><code>dydx(n)</code></td><td>目前 x 的斜率 F(x, Y)，也就是 k1</td><td>每步先呼叫 <code>derivs</code> 算</td></tr>
+<tr><td><code>n</code></td><td>方程式個數</td><td>2、3、4</td></tr>
+<tr><td><code>x</code>、<code>h</code></td><td>目前位置與步長</td><td>h = 0.1（收斂檢查另用 0.2、0.05、0.025）</td></tr>
+<tr><td><code>yout(n)</code></td><td>輸出：x + h 的 Y</td><td>—</td></tr>
+<tr><td><code>derivs</code></td><td>計算 F(x, Y) 的副程式，形式為 <code>derivs(x, y, dydx)</code></td><td>主程式提供的 <code>derivs</code></td></tr></table></div>
+<p>編譯與執行（官方 <code>rk4.f</code> 只放在本機，不上傳）：</p>
+<pre>gfortran -Wall -Wextra -c rk4.f
+gfortran -Wall -Wextra -o rk4_nr rk4_nr_main.f90 rk4.o
+./rk4_nr</pre>
+<p>官方 <code>rk4.f</code> 編譯沒有任何警告，exit 0。主程式第一次編譯失敗：一行中文訊息超過 Fortran 每行 132 字元的限制，拆成兩行後 exit 0。完整輸出：<a href="nr_run_log.txt">nr_run_log.txt</a>；雙精度檢查：<a href="nr_dp_check_log.txt">nr_dp_check_log.txt</a>。</p>
 </section>
 
 <section><h2>二階：y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6</h2>
@@ -100,12 +115,37 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 <tr><th>令</th><td>y₁ = y，y₂ = y'</td></tr>
 <tr><th>改寫成一階方程式組</th><td>y₁' = y₂<br>y₂' = 4x + 6 − 3y₂ − 2y₁</td></tr>
 </table>
-<h3>RK4 結果（h = 0.1，每 0.2 列一次）</h3>
-<div class="tw"><table><tr><th>x</th><th>RK4 y(x)</th><th>解析解 y(x)</th><th>|誤差|</th></tr><tr><td class="n">0.00</td><td class="n">1.0000000000</td><td class="n">1.0000000000</td><td class="n">0.000E+00</td></tr><tr><td class="n">0.20</td><td class="n">0.9219176408</td><td class="n">0.9219093390</td><td class="n">8.302E-06</td></tr><tr><td class="n">0.40</td><td class="n">1.0283489680</td><td class="n">1.0283378822</td><td class="n">1.109E-05</td></tr><tr><td class="n">0.60</td><td class="n">1.2535878802</td><td class="n">1.2535767877</td><td class="n">1.109E-05</td></tr><tr><td class="n">0.80</td><td class="n">1.5544739269</td><td class="n">1.5544640719</td><td class="n">9.855E-06</td></tr><tr><td class="n">1.00</td><td class="n">1.9027993224</td><td class="n">1.9027911253</td><td class="n">8.197E-06</td></tr><tr><td class="n">1.20</td><td class="n">2.2802482290</td><td class="n">2.2802416947</td><td class="n">6.534E-06</td></tr><tr><td class="n">1.40</td><td class="n">2.6750282147</td><td class="n">2.6750231613</td><td class="n">5.053E-06</td></tr><tr><td class="n">1.60</td><td class="n">3.0796317083</td><td class="n">3.0796278900</td><td class="n">3.818E-06</td></tr><tr><td class="n">1.80</td><td class="n">3.4893513872</td><td class="n">3.4893485567</td><td class="n">2.831E-06</td></tr><tr><td class="n">2.00</td><td class="n">3.9012980583</td><td class="n">3.9012959945</td><td class="n">2.064E-06</td></tr></table></div>
+<h3>RK4 結果（NR 官方 rk4，單精度，h = 0.1，每 0.2 列一次）</h3>
+<div class="tw"><table><tr><th>x</th><th>RK4 y(x)</th><th>解析解 y(x)</th><th>|誤差|</th></tr><tr><td class="n">0.00</td><td class="n">1.0000000000</td><td class="n">1.0000000000</td><td class="n">0.000E+00</td></tr><tr><td class="n">0.20</td><td class="n">0.9219176173</td><td class="n">0.9219093394</td><td class="n">8.278E-06</td></tr><tr><td class="n">0.40</td><td class="n">1.0283489227</td><td class="n">1.0283378874</td><td class="n">1.104E-05</td></tr><tr><td class="n">0.60</td><td class="n">1.2535879612</td><td class="n">1.2535768198</td><td class="n">1.114E-05</td></tr><tr><td class="n">0.80</td><td class="n">1.5544741154</td><td class="n">1.5544640914</td><td class="n">1.002E-05</td></tr><tr><td class="n">1.00</td><td class="n">1.9027996063</td><td class="n">1.9027911253</td><td class="n">8.481E-06</td></tr><tr><td class="n">1.20</td><td class="n">2.2802486420</td><td class="n">2.2802417871</td><td class="n">6.855E-06</td></tr><tr><td class="n">1.40</td><td class="n">2.6750285625</td><td class="n">2.6750231135</td><td class="n">5.449E-06</td></tr><tr><td class="n">1.60</td><td class="n">3.0796320438</td><td class="n">3.0796279386</td><td class="n">4.105E-06</td></tr><tr><td class="n">1.80</td><td class="n">3.4893517494</td><td class="n">3.4893487037</td><td class="n">3.046E-06</td></tr><tr><td class="n">2.00</td><td class="n">3.9012982845</td><td class="n">3.9012959945</td><td class="n">2.290E-06</td></tr></table></div>
 <h3>收斂檢查（x = 2 的誤差）</h3>
-<div class="tw"><table><tr><th>步長 h</th><th>|誤差|</th><th>與上一列的誤差比</th></tr><tr><td class="n">0.2</td><td class="n">3.945E-05</td><td class="n">—</td></tr><tr><td class="n">0.1</td><td class="n">2.064E-06</td><td class="n">19.12</td></tr><tr><td class="n">0.05</td><td class="n">1.180E-07</td><td class="n">17.48</td></tr><tr><td class="n">0.025</td><td class="n">7.057E-09</td><td class="n">16.73</td></tr></table></div>
-<p class="muted">步長減半時誤差比接近 2<sup>4</sup> = 16，代表程式確實是四階精度。</p>
-<details><summary>此題的完整終端機輸出（含第 1 步的 k1～k4）</summary><pre>========== 2 階常微分方程式 ==========
+<div class="tw"><table><tr><th>步長 h</th><th>官方 rk4 單精度 |誤差|</th><th>誤差比</th><th>同一官方程式改雙精度 |誤差|</th><th>誤差比</th></tr><tr><td class="n">0.2</td><td class="n">3.972E-05</td><td class="n">—</td><td class="n">3.945E-05</td><td class="n">—</td></tr><tr><td class="n">0.1</td><td class="n">2.290E-06</td><td class="n">17.35</td><td class="n">2.064E-06</td><td class="n">19.12</td></tr><tr><td class="n">0.05</td><td class="n">1.442E-07</td><td class="n">15.88</td><td class="n">1.180E-07</td><td class="n">17.48</td></tr><tr><td class="n">0.025</td><td class="n">1.575E-06</td><td class="n">0.09</td><td class="n">7.057E-09</td><td class="n">16.73</td></tr></table></div>
+<p class="muted">步長減半時誤差比接近 2<sup>4</sup> = 16，代表確實是四階精度。單精度在 h = 0.025 時，截斷誤差已經比單精度的捨入誤差（約 10⁻⁷）還小，所以誤差比偏離 16。同一個官方程式用編譯選項改成雙精度後，誤差比回到接近 16，而且結果和自行撰寫版（雙精度）完全相同。</p>
+<details><summary>此題的完整終端機輸出（NR 官方 rk4，單精度）</summary><pre>========== 2 階常微分方程式（NR 官方 rk4）==========
+方程式：y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6
+初始條件：y(0)=1, y&#x27;(0)=-1
+解析解：y = -e^(-x) + 2e^(-2x) + 2x
+改寫成 2 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2
+      x        RK4 y(x)        解析解 y(x)      |誤差|
+    0.00     1.0000000000     1.0000000000   0.000E+00
+  （第 1 步的 dydx = k1）  -1.00000000   7.00000000
+    0.20     0.9219176173     0.9219093394   8.278E-06
+    0.40     1.0283489227     1.0283378874   1.104E-05
+    0.60     1.2535879612     1.2535768198   1.114E-05
+    0.80     1.5544741154     1.5544640914   1.002E-05
+    1.00     1.9027996063     1.9027911253   8.481E-06
+    1.20     2.2802486420     2.2802417871   6.855E-06
+    1.40     2.6750285625     2.6750231135   5.449E-06
+    1.60     3.0796320438     3.0796279386   4.105E-06
+    1.80     3.4893517494     3.4893487037   3.046E-06
+    2.00     3.9012982845     3.9012959945   2.290E-06
+  收斂檢查（x = 2 的誤差）：
+    h = 0.2  ：   3.972E-05
+    h = 0.1  ：   2.290E-06   誤差比 =   17.35
+    h = 0.05 ：   1.442E-07   誤差比 =   15.88
+    h = 0.025：   1.575E-06   誤差比 =    0.09
+    （四階方法：步長減半，誤差比應接近 2^4 = 16；
+      誤差接近單精度捨入誤差時，比值會偏離 16）</pre></details>
+<details><summary>對照：此題自行撰寫版（雙精度）的完整輸出（含第 1 步的 k1～k4）</summary><pre>========== 2 階常微分方程式 ==========
 方程式：y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6
 初始條件：y(0)=1, y&#x27;(0)=-1
 解析解：y = -e^(-x) + 2e^(-2x) + 2x
@@ -141,12 +181,37 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 <tr><th>令</th><td>y₁ = y，y₂ = y'，y₃ = y''</td></tr>
 <tr><th>改寫成一階方程式組</th><td>y₁' = y₂<br>y₂' = y₃<br>y₃' = −y₃ − 4y₂ − 4y₁</td></tr>
 </table>
-<h3>RK4 結果（h = 0.1，每 0.2 列一次）</h3>
-<div class="tw"><table><tr><th>x</th><th>RK4 y(x)</th><th>解析解 y(x)</th><th>|誤差|</th></tr><tr><td class="n">0.00</td><td class="n">1.0000000000</td><td class="n">1.0000000000</td><td class="n">0.000E+00</td></tr><tr><td class="n">0.20</td><td class="n">0.9949624287</td><td class="n">0.9949641382</td><td class="n">1.710E-06</td></tr><tr><td class="n">0.40</td><td class="n">0.9625378336</td><td class="n">0.9625398151</td><td class="n">1.981E-06</td></tr><tr><td class="n">0.60</td><td class="n">0.8843362052</td><td class="n">0.8843364942</td><td class="n">2.889E-07</td></tr><tr><td class="n">0.80</td><td class="n">0.7534560243</td><td class="n">0.7534527081</td><td class="n">3.316E-06</td></tr><tr><td class="n">1.00</td><td class="n">0.5748013386</td><td class="n">0.5747931564</td><td class="n">8.182E-06</td></tr><tr><td class="n">1.20</td><td class="n">0.3636750748</td><td class="n">0.3636618986</td><td class="n">1.318E-05</td></tr><tr><td class="n">1.40</td><td class="n">0.1428452859</td><td class="n">0.1428283631</td><td class="n">1.692E-05</td></tr><tr><td class="n">1.60</td><td class="n">-0.0614732823</td><td class="n">-0.0614913981</td><td class="n">1.812E-05</td></tr><tr><td class="n">1.80</td><td class="n">-0.2241049127</td><td class="n">-0.2241207500</td><td class="n">1.584E-05</td></tr><tr><td class="n">2.00</td><td class="n">-0.3251716772</td><td class="n">-0.3251814957</td><td class="n">9.818E-06</td></tr></table></div>
+<h3>RK4 結果（NR 官方 rk4，單精度，h = 0.1，每 0.2 列一次）</h3>
+<div class="tw"><table><tr><th>x</th><th>RK4 y(x)</th><th>解析解 y(x)</th><th>|誤差|</th></tr><tr><td class="n">0.00</td><td class="n">1.0000000000</td><td class="n">1.0000000000</td><td class="n">0.000E+00</td></tr><tr><td class="n">0.20</td><td class="n">0.9949624538</td><td class="n">0.9949641380</td><td class="n">1.684E-06</td></tr><tr><td class="n">0.40</td><td class="n">0.9625378847</td><td class="n">0.9625398135</td><td class="n">1.929E-06</td></tr><tr><td class="n">0.60</td><td class="n">0.8843362331</td><td class="n">0.8843364817</td><td class="n">2.486E-07</td></tr><tr><td class="n">0.80</td><td class="n">0.7534560561</td><td class="n">0.7534526987</td><td class="n">3.357E-06</td></tr><tr><td class="n">1.00</td><td class="n">0.5748013258</td><td class="n">0.5747931564</td><td class="n">8.169E-06</td></tr><tr><td class="n">1.20</td><td class="n">0.3636750281</td><td class="n">0.3636618461</td><td class="n">1.318E-05</td></tr><tr><td class="n">1.40</td><td class="n">0.1428452134</td><td class="n">0.1428283890</td><td class="n">1.682E-05</td></tr><tr><td class="n">1.60</td><td class="n">-0.0614733845</td><td class="n">-0.0614914205</td><td class="n">1.804E-05</td></tr><tr><td class="n">1.80</td><td class="n">-0.2241050601</td><td class="n">-0.2241207981</td><td class="n">1.574E-05</td></tr><tr><td class="n">2.00</td><td class="n">-0.3251717985</td><td class="n">-0.3251814957</td><td class="n">9.697E-06</td></tr></table></div>
 <h3>收斂檢查（x = 2 的誤差）</h3>
-<div class="tw"><table><tr><th>步長 h</th><th>|誤差|</th><th>與上一列的誤差比</th></tr><tr><td class="n">0.2</td><td class="n">2.130E-04</td><td class="n">—</td></tr><tr><td class="n">0.1</td><td class="n">9.818E-06</td><td class="n">21.69</td></tr><tr><td class="n">0.05</td><td class="n">4.977E-07</td><td class="n">19.73</td></tr><tr><td class="n">0.025</td><td class="n">2.740E-08</td><td class="n">18.17</td></tr></table></div>
-<p class="muted">步長減半時誤差比接近 2<sup>4</sup> = 16，代表程式確實是四階精度。</p>
-<details><summary>此題的完整終端機輸出（含第 1 步的 k1～k4）</summary><pre>========== 3 階常微分方程式 ==========
+<div class="tw"><table><tr><th>步長 h</th><th>官方 rk4 單精度 |誤差|</th><th>誤差比</th><th>同一官方程式改雙精度 |誤差|</th><th>誤差比</th></tr><tr><td class="n">0.2</td><td class="n">2.129E-04</td><td class="n">—</td><td class="n">2.130E-04</td><td class="n">—</td></tr><tr><td class="n">0.1</td><td class="n">9.697E-06</td><td class="n">21.96</td><td class="n">9.818E-06</td><td class="n">21.69</td></tr><tr><td class="n">0.05</td><td class="n">5.181E-07</td><td class="n">18.72</td><td class="n">4.977E-07</td><td class="n">19.73</td></tr><tr><td class="n">0.025</td><td class="n">4.812E-08</td><td class="n">10.77</td><td class="n">2.740E-08</td><td class="n">18.17</td></tr></table></div>
+<p class="muted">步長減半時誤差比接近 2<sup>4</sup> = 16，代表確實是四階精度。單精度在 h = 0.025 時，截斷誤差已經比單精度的捨入誤差（約 10⁻⁷）還小，所以誤差比偏離 16。同一個官方程式用編譯選項改成雙精度後，誤差比回到接近 16，而且結果和自行撰寫版（雙精度）完全相同。</p>
+<details><summary>此題的完整終端機輸出（NR 官方 rk4，單精度）</summary><pre>========== 3 階常微分方程式（NR 官方 rk4）==========
+方程式：y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0
+初始條件：y(0)=1, y&#x27;(0)=0, y&#x27;&#x27;(0)=0
+解析解：y = 0.8e^(-x) + 0.2cos(2x) + 0.4sin(2x)
+改寫成 3 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2
+      x        RK4 y(x)        解析解 y(x)      |誤差|
+    0.00     1.0000000000     1.0000000000   0.000E+00
+  （第 1 步的 dydx = k1）   0.00000000   0.00000000  -4.00000000
+    0.20     0.9949624538     0.9949641380   1.684E-06
+    0.40     0.9625378847     0.9625398135   1.929E-06
+    0.60     0.8843362331     0.8843364817   2.486E-07
+    0.80     0.7534560561     0.7534526987   3.357E-06
+    1.00     0.5748013258     0.5747931564   8.169E-06
+    1.20     0.3636750281     0.3636618461   1.318E-05
+    1.40     0.1428452134     0.1428283890   1.682E-05
+    1.60    -0.0614733845    -0.0614914205   1.804E-05
+    1.80    -0.2241050601    -0.2241207981   1.574E-05
+    2.00    -0.3251717985    -0.3251814957   9.697E-06
+  收斂檢查（x = 2 的誤差）：
+    h = 0.2  ：   2.129E-04
+    h = 0.1  ：   9.697E-06   誤差比 =   21.96
+    h = 0.05 ：   5.181E-07   誤差比 =   18.72
+    h = 0.025：   4.812E-08   誤差比 =   10.77
+    （四階方法：步長減半，誤差比應接近 2^4 = 16；
+      誤差接近單精度捨入誤差時，比值會偏離 16）</pre></details>
+<details><summary>對照：此題自行撰寫版（雙精度）的完整輸出（含第 1 步的 k1～k4）</summary><pre>========== 3 階常微分方程式 ==========
 方程式：y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0
 初始條件：y(0)=1, y&#x27;(0)=0, y&#x27;&#x27;(0)=0
 解析解：y = 0.8e^(-x) + 0.2cos(2x) + 0.4sin(2x)
@@ -182,12 +247,38 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 <tr><th>令</th><td>y₁ = y，y₂ = y'，y₃ = y''，y₄ = y'''</td></tr>
 <tr><th>改寫成一階方程式組</th><td>y₁' = y₂<br>y₂' = y₃<br>y₃' = y₄<br>y₄' = 8 − 5y₃ − 4y₁</td></tr>
 </table>
-<h3>RK4 結果（h = 0.1，每 0.2 列一次）</h3>
-<div class="tw"><table><tr><th>x</th><th>RK4 y(x)</th><th>解析解 y(x)</th><th>|誤差|</th></tr><tr><td class="n">0.00</td><td class="n">4.0000000000</td><td class="n">4.0000000000</td><td class="n">0.000E+00</td></tr><tr><td class="n">0.20</td><td class="n">3.9011288239</td><td class="n">3.9011275718</td><td class="n">1.252E-06</td></tr><tr><td class="n">0.40</td><td class="n">3.6177741175</td><td class="n">3.6177677034</td><td class="n">6.414E-06</td></tr><tr><td class="n">0.60</td><td class="n">3.1877073550</td><td class="n">3.1876933694</td><td class="n">1.399E-05</td></tr><tr><td class="n">0.80</td><td class="n">2.6675287486</td><td class="n">2.6675071870</td><td class="n">2.156E-05</td></tr><tr><td class="n">1.00</td><td class="n">2.1241818733</td><td class="n">2.1241554693</td><td class="n">2.640E-05</td></tr><tr><td class="n">1.20</td><td class="n">1.6249901577</td><td class="n">1.6249640389</td><td class="n">2.612E-05</td></tr><tr><td class="n">1.40</td><td class="n">1.2277640933</td><td class="n">1.2277448022</td><td class="n">1.929E-05</td></tr><tr><td class="n">1.60</td><td class="n">0.9725116424</td><td class="n">0.9725057019</td><td class="n">5.940E-06</td></tr><tr><td class="n">1.80</td><td class="n">0.8760271739</td><td class="n">0.8760394890</td><td class="n">1.232E-05</td></tr><tr><td class="n">2.00</td><td class="n">0.9301771050</td><td class="n">0.9302095426</td><td class="n">3.244E-05</td></tr></table></div>
+<h3>RK4 結果（NR 官方 rk4，單精度，h = 0.1，每 0.2 列一次）</h3>
+<div class="tw"><table><tr><th>x</th><th>RK4 y(x)</th><th>解析解 y(x)</th><th>|誤差|</th></tr><tr><td class="n">0.00</td><td class="n">4.0000000000</td><td class="n">4.0000000000</td><td class="n">0.000E+00</td></tr><tr><td class="n">0.20</td><td class="n">3.9011287689</td><td class="n">3.9011275689</td><td class="n">1.200E-06</td></tr><tr><td class="n">0.40</td><td class="n">3.6177740097</td><td class="n">3.6177676925</td><td class="n">6.317E-06</td></tr><tr><td class="n">0.60</td><td class="n">3.1877071857</td><td class="n">3.1876933115</td><td class="n">1.387E-05</td></tr><tr><td class="n">0.80</td><td class="n">2.6675286293</td><td class="n">2.6675071547</td><td class="n">2.147E-05</td></tr><tr><td class="n">1.00</td><td class="n">2.1241817474</td><td class="n">2.1241554693</td><td class="n">2.628E-05</td></tr><tr><td class="n">1.20</td><td class="n">1.6249899864</td><td class="n">1.6249639301</td><td class="n">2.606E-05</td></tr><tr><td class="n">1.40</td><td class="n">1.2277638912</td><td class="n">1.2277448417</td><td class="n">1.905E-05</td></tr><tr><td class="n">1.60</td><td class="n">0.9725114107</td><td class="n">0.9725056809</td><td class="n">5.730E-06</td></tr><tr><td class="n">1.80</td><td class="n">0.8760269284</td><td class="n">0.8760394826</td><td class="n">1.255E-05</td></tr><tr><td class="n">2.00</td><td class="n">0.9301768541</td><td class="n">0.9302095426</td><td class="n">3.269E-05</td></tr></table></div>
 <h3>收斂檢查（x = 2 的誤差）</h3>
-<div class="tw"><table><tr><th>步長 h</th><th>|誤差|</th><th>與上一列的誤差比</th></tr><tr><td class="n">0.2</td><td class="n">4.010E-04</td><td class="n">—</td></tr><tr><td class="n">0.1</td><td class="n">3.244E-05</td><td class="n">12.36</td></tr><tr><td class="n">0.05</td><td class="n">2.236E-06</td><td class="n">14.51</td></tr><tr><td class="n">0.025</td><td class="n">1.459E-07</td><td class="n">15.33</td></tr></table></div>
-<p class="muted">步長減半時誤差比接近 2<sup>4</sup> = 16，代表程式確實是四階精度。</p>
-<details><summary>此題的完整終端機輸出（含第 1 步的 k1～k4）</summary><pre>========== 4 階常微分方程式 ==========
+<div class="tw"><table><tr><th>步長 h</th><th>官方 rk4 單精度 |誤差|</th><th>誤差比</th><th>同一官方程式改雙精度 |誤差|</th><th>誤差比</th></tr><tr><td class="n">0.2</td><td class="n">4.010E-04</td><td class="n">—</td><td class="n">4.010E-04</td><td class="n">—</td></tr><tr><td class="n">0.1</td><td class="n">3.269E-05</td><td class="n">12.27</td><td class="n">3.244E-05</td><td class="n">12.36</td></tr><tr><td class="n">0.05</td><td class="n">1.932E-06</td><td class="n">16.92</td><td class="n">2.236E-06</td><td class="n">14.51</td></tr><tr><td class="n">0.025</td><td class="n">8.094E-07</td><td class="n">2.39</td><td class="n">1.459E-07</td><td class="n">15.33</td></tr></table></div>
+<p class="muted">步長減半時誤差比接近 2<sup>4</sup> = 16，代表確實是四階精度。單精度在 h = 0.025 時，截斷誤差已經比單精度的捨入誤差（約 10⁻⁷）還小，所以誤差比偏離 16。同一個官方程式用編譯選項改成雙精度後，誤差比回到接近 16，而且結果和自行撰寫版（雙精度）完全相同。</p>
+<details><summary>此題的完整終端機輸出（NR 官方 rk4，單精度）</summary><pre>========== 4 階常微分方程式（NR 官方 rk4）==========
+方程式：y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8
+初始條件：y(0)=4, y&#x27;(0)=0, y&#x27;&#x27;(0)=-5, y&#x27;&#x27;&#x27;(0)=0
+解析解：y = cos(x) + cos(2x) + 2
+改寫成 4 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2
+      x        RK4 y(x)        解析解 y(x)      |誤差|
+    0.00     4.0000000000     4.0000000000   0.000E+00
+  （第 1 步的 dydx = k1）   0.00000000  -5.00000000   0.00000000  17.00000000
+    0.20     3.9011287689     3.9011275689   1.200E-06
+    0.40     3.6177740097     3.6177676925   6.317E-06
+    0.60     3.1877071857     3.1876933115   1.387E-05
+    0.80     2.6675286293     2.6675071547   2.147E-05
+    1.00     2.1241817474     2.1241554693   2.628E-05
+    1.20     1.6249899864     1.6249639301   2.606E-05
+    1.40     1.2277638912     1.2277448417   1.905E-05
+    1.60     0.9725114107     0.9725056809   5.730E-06
+    1.80     0.8760269284     0.8760394826   1.255E-05
+    2.00     0.9301768541     0.9302095426   3.269E-05
+  收斂檢查（x = 2 的誤差）：
+    h = 0.2  ：   4.010E-04
+    h = 0.1  ：   3.269E-05   誤差比 =   12.27
+    h = 0.05 ：   1.932E-06   誤差比 =   16.92
+    h = 0.025：   8.094E-07   誤差比 =    2.39
+    （四階方法：步長減半，誤差比應接近 2^4 = 16；
+      誤差接近單精度捨入誤差時，比值會偏離 16）
+exit code: 0</pre></details>
+<details><summary>對照：此題自行撰寫版（雙精度）的完整輸出（含第 1 步的 k1～k4）</summary><pre>========== 4 階常微分方程式 ==========
 方程式：y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8
 初始條件：y(0)=4, y&#x27;(0)=0, y&#x27;&#x27;(0)=-5, y&#x27;&#x27;&#x27;(0)=0
 解析解：y = cos(x) + cos(2x) + 2
@@ -226,7 +317,7 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 
 <section><h2>完整解題過程（依時間順序）</h2>
 <p>以下是 AI 實際解這一題的每一步。<span class="nb">整理</span></p>
-<div class="tw"><table><tr><th>步驟</th><th>做了什麼</th><th>實際結果</th></tr><tr><td>1</td><td>自行設計三個有解析解的題目（二階有非齊次項、三階齊次、四階有常數項），先手算確認解析解與初始條件</td><td>—</td></tr><tr><td>2</td><td>寫 <code>rk4_ode.f90</code>：n 階改寫成 n 個一階方程式，RK4 從 x = 0 算到 2（h = 0.1），印出第 1 步的 k1～k4、每 0.2 的結果與誤差，再做收斂檢查</td><td>第一次編譯就成功，exit 0，沒有警告</td></tr><tr><td>3</td><td>執行</td><td>x = 2 的誤差：二階 2.064E-06、三階 9.818E-06、四階 3.244E-05；誤差比（h = 0.2→0.1→0.05）：19.12、17.48／21.69、19.73／12.36、14.51</td></tr><tr><td>4</td><td>加入 h = 0.025，讓誤差比趨近 16 的趨勢更清楚</td><td>最後一個誤差比：二階 16.73、三階 18.17、四階 15.33</td></tr><tr><td>5</td><td>寫 <code>verify_exact.py</code>：把解析解代回方程式與初始條件</td><td>殘差 1.8e-15、8.9e-16、3.6e-15，初始條件差距 0，全部 PASS</td></tr><tr><td>6</td><td>手算核對第 1 步</td><td>二階題 k1 = (−1, 7)，與程式輸出相同</td></tr><tr><td>7</td><td>產生網頁、瀏覽器實測</td><td>沒有 JavaScript 錯誤、手機寬度不會左右捲動、本地連結都有效</td></tr><tr><td>8</td><td>提交 <code>11163e0</code>、建立 PR #4</td><td>與第 1 題同一個 PR；合併成功（<code>c4c5bda</code>），網站第 10 次發布 success</td></tr><tr><td>9</td><td>學生要求確認是否使用 NR §16.1 官方 rk4：檢查原始碼、編譯指令與整個 Git 紀錄，並搜尋環境中的檔案</td><td><code>rk4_step</code> 是 AI 自行撰寫；程式只有 <code>use odes</code>（同檔案內的模組），編譯只有 <code>rk4_ode.f90</code> 一個檔、沒有連結任何程式庫；環境與 Git 紀錄裡都沒有 NR 原始碼</td></tr><tr><td>10</td><td>在程式開頭與本頁加註來源說明、與官方版差異表；只改註解，重新編譯並執行</td><td>exit 0；執行輸出與 <code>run_log.txt</code>、解析解驗算與 <code>verify_log.txt</code> 完全相同</td></tr></table></div>
+<div class="tw"><table><tr><th>步驟</th><th>做了什麼</th><th>實際結果</th></tr><tr><td>1</td><td>自行設計三個有解析解的題目（二階有非齊次項、三階齊次、四階有常數項），先手算確認解析解與初始條件</td><td>—</td></tr><tr><td>2</td><td>寫 <code>rk4_ode.f90</code>：n 階改寫成 n 個一階方程式，RK4 從 x = 0 算到 2（h = 0.1），印出第 1 步的 k1～k4、每 0.2 的結果與誤差，再做收斂檢查</td><td>第一次編譯就成功，exit 0，沒有警告</td></tr><tr><td>3</td><td>執行</td><td>x = 2 的誤差：二階 2.064E-06、三階 9.818E-06、四階 3.244E-05；誤差比（h = 0.2→0.1→0.05）：19.12、17.48／21.69、19.73／12.36、14.51</td></tr><tr><td>4</td><td>加入 h = 0.025，讓誤差比趨近 16 的趨勢更清楚</td><td>最後一個誤差比：二階 16.73、三階 18.17、四階 15.33</td></tr><tr><td>5</td><td>寫 <code>verify_exact.py</code>：把解析解代回方程式與初始條件</td><td>殘差 1.8e-15、8.9e-16、3.6e-15，初始條件差距 0，全部 PASS</td></tr><tr><td>6</td><td>手算核對第 1 步</td><td>二階題 k1 = (−1, 7)，與程式輸出相同</td></tr><tr><td>7</td><td>產生網頁、瀏覽器實測</td><td>沒有 JavaScript 錯誤、手機寬度不會左右捲動、本地連結都有效</td></tr><tr><td>8</td><td>提交 <code>11163e0</code>、建立 PR #4</td><td>與第 1 題同一個 PR；合併成功（<code>c4c5bda</code>），網站第 10 次發布 success</td></tr><tr><td>9</td><td>學生要求確認是否使用 NR §16.1 官方 rk4：檢查原始碼、編譯指令與整個 Git 紀錄，並搜尋環境中的檔案</td><td><code>rk4_step</code> 是 AI 自行撰寫；程式只有 <code>use odes</code>（同檔案內的模組），編譯只有 <code>rk4_ode.f90</code> 一個檔、沒有連結任何程式庫；環境與 Git 紀錄裡都沒有 NR 原始碼</td></tr><tr><td>10</td><td>在程式開頭與本頁加註來源說明、與官方版差異表；只改註解，重新編譯並執行</td><td>exit 0；執行輸出與 <code>run_log.txt</code>、解析解驗算與 <code>verify_log.txt</code> 完全相同</td></tr><tr><td>11</td><td>學生上傳官方 <code>rk4.f</code>：原封不動複製到本機，並加入 <code>.gitignore</code>（不上傳）</td><td>檔尾標示 (C) Copr. 1986-92 Numerical Recipes Software；介面 <code>rk4(y,dydx,n,x,h,yout,derivs)</code>、單精度 <code>REAL</code>、<code>NMAX=50</code></td></tr><tr><td>12</td><td>寫主程式 <code>rk4_nr_main.f90</code>，用官方介面呼叫；編譯</td><td>官方檔沒有警告；主程式<span class="err">第一次失敗</span>：<code>Line truncated</code>（一行中文訊息超過 132 字元），拆成兩行後 exit 0</td></tr><tr><td>13</td><td>執行官方版（單精度）</td><td>x = 2 誤差：2.290E-06、9.697E-06、3.269E-05；h = 0.2→0.1→0.05 誤差比 17.35、15.88／21.96、18.72／12.27、16.92；h = 0.025 時誤差比 0.09、10.77、2.39</td></tr><tr><td>14</td><td>推測 h = 0.025 的異常來自單精度捨入誤差；用 <code>-fdefault-real-8</code> 把同一官方程式改成雙精度驗證（原始碼不改）</td><td>第一次編譯<span class="err">失敗</span>：資料夾裡舊的單精度 <code>odes_nr.mod</code> 被誤用；改在空資料夾編譯後 exit 0</td></tr><tr><td>15</td><td>比對雙精度結果</td><td>33 列結果與 12 列收斂檢查和自行撰寫版完全相同，誤差比回到 16.73、18.17、15.33：證實程式正確，異常只是單精度造成</td></tr><tr><td>16</td><td>修正輸出文字「單精度機器精度」→「REAL 的機器精度」（雙精度檢查時這個說法不對），重新執行兩種版本</td><td>兩種版本都 exit 0；單精度版官方與自行撰寫版的 y 值最大相差 4.13e-07</td></tr></table></div>
 </section>
 
 <section><h2>我與 AI 的對話紀錄</h2>
@@ -261,10 +352,157 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 <li>在本頁題目下方加上「rk4 來源說明」，在「作法」加上與官方版的差異表，程式開頭加上同樣的註解。</li>
 <li>只改註解，重新編譯與驗算，結果與原紀錄完全相同。</li>
 <li>本輪 AI 回覆原文寫入時尚未送出，請以學生保存的原始對話為準。</li></ul>
+<div class="who">我的動作（第 25 輪）<span class="xb">原文</span></div>
+<blockquote>〔上傳檔案 <code>rk4.f</code>，沒有附文字〕</blockquote>
+<div class="who">AI 的處理 <span class="nb">整理</span></div>
+<ul><li>改用官方 <code>rk4.f</code>（原封不動、不公開），寫主程式用官方介面 <code>rk4(y,dydx,n,x,h,yout,derivs)</code> 呼叫，重新編譯、執行與驗算。</li>
+<li>單精度在 h = 0.025 時誤差比偏離 16；用編譯選項把同一官方程式改成雙精度後，結果和自行撰寫版完全相同，證實只是單精度捨入誤差。</li>
+<li>本頁答案換成官方版結果，並註明版本、章節與來源；差異表改成已對照官方原始碼；自行撰寫版保留作為對照。</li>
+<li>AI 無法自行確認這份檔案的授權，請以學生取得時的授權條款為準。</li>
+<li>本輪 AI 回覆原文寫入時尚未送出，請以學生保存的原始對話為準。</li></ul>
 </section>
 
 <section><h2>程式碼</h2>
-<details open><summary>rk4_ode.f90（Fortran：RK4 與三個題目）</summary><pre>! 用四階隆巨-庫塔法（RK4）求解二階、三階、四階常微分方程式，並與解析解比對驗算
+<details open><summary>rk4_nr_main.f90（呼叫 NR 官方 rk4 的主程式，AI 撰寫）</summary><pre>! 使用 Numerical Recipes 官方 rk4 副程式（隆巨-庫塔法）求解二階、三階、四階常微分方程式，並與解析解比對驗算
+!
+! 【來源說明】
+!   rk4：W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery,
+!     Numerical Recipes in Fortran 77: The Art of Scientific Computing, 2nd ed.,
+!     Cambridge University Press, 1992, §16.1 Runge-Kutta Method。
+!     檔案 rk4.f 由學生提供（檔尾標示 (C) Copr. 1986-92 Numerical Recipes Software），
+!     原封不動使用；依 Numerical Recipes 授權規定不公開散布，所以不放進 GitHub 與網站。
+!   本主程式（rk4_nr_main.f90）由 AI 撰寫：提供方程式 derivs、初始條件、解析解，
+!     逐步呼叫 rk4 並印出結果、誤差與收斂檢查。
+!
+! 編譯：gfortran -Wall -Wextra -c rk4.f
+!       gfortran -Wall -Wextra -o rk4_nr rk4_nr_main.f90 rk4.o
+! 執行：./rk4_nr
+!
+! 精度：官方 rk4 是單精度 REAL，所以 y 的計算全部用 REAL；
+!       解析解用雙精度 real(8) 計算，當作「正確答案」來量誤差。
+module odes_nr
+  implicit none
+  integer :: prob = 2          ! 目前要解的題目：2、3、4 代表二階、三階、四階
+contains
+
+  ! 方程式組 Y&#x27; = F(x, Y)。官方 rk4 以 call derivs(x, y, dydx) 呼叫，
+  ! 傳入的是長度 NMAX 的工作陣列，所以這裡用假定大小陣列 y(*)。
+  subroutine derivs(x, y, dydx)
+    real, intent(in)  :: x, y(*)
+    real, intent(out) :: dydx(*)
+    select case (prob)
+    case (2)   ! y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6
+      dydx(1) = y(2)
+      dydx(2) = 4.*x + 6. - 3.*y(2) - 2.*y(1)
+    case (3)   ! y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0
+      dydx(1) = y(2)
+      dydx(2) = y(3)
+      dydx(3) = -y(3) - 4.*y(2) - 4.*y(1)
+    case (4)   ! y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8
+      dydx(1) = y(2)
+      dydx(2) = y(3)
+      dydx(3) = y(4)
+      dydx(4) = 8. - 5.*y(3) - 4.*y(1)
+    end select
+  end subroutine derivs
+
+  ! 解析解（雙精度，用來驗算）
+  real(8) function exact(x)
+    real(8), intent(in) :: x
+    select case (prob)
+    case (2); exact = -exp(-x) + 2d0*exp(-2d0*x) + 2d0*x
+    case (3); exact = 0.8d0*exp(-x) + 0.2d0*cos(2d0*x) + 0.4d0*sin(2d0*x)
+    case (4); exact = cos(x) + cos(2d0*x) + 2d0
+    case default; exact = 0d0
+    end select
+  end function exact
+
+  ! 初始條件 Y(0)
+  subroutine initial(y)
+    real, intent(out) :: y(:)
+    select case (prob)
+    case (2); y = [1., -1.]
+    case (3); y = [1., 0., 0.]
+    case (4); y = [4., 0., -5., 0.]
+    end select
+  end subroutine initial
+
+  ! 從 x=0 積分到 x=xend：每一步先呼叫 derivs 算 dydx，再呼叫官方 rk4；回傳 x=xend 的誤差
+  real(8) function solve(n, h, xend, table)
+    integer, intent(in) :: n
+    real, intent(in) :: h, xend
+    logical, intent(in) :: table
+    interface   ! 官方 rk4 的呼叫介面（原樣照抄參數型態）
+      subroutine rk4(y, dydx, n, x, h, yout, derivs)
+        integer :: n
+        real :: h, x, dydx(n), y(n), yout(n)
+        external derivs
+      end subroutine rk4
+    end interface
+    real :: y(n), dydx(n), yout(n), x
+    integer :: i, nstep
+    nstep = nint(xend / h)
+    call initial(y)
+    x = 0.
+    if (table) then
+      write(*,&#x27;(A)&#x27;) &#x27;      x        RK4 y(x)        解析解 y(x)      |誤差|&#x27;
+      write(*,&#x27;(F8.2,2F17.10,ES12.3)&#x27;) x, y(1), exact(dble(x)), abs(dble(y(1)) - exact(dble(x)))
+    end if
+    do i = 1, nstep
+      call derivs(x, y, dydx)                        ! 起點斜率 k1，由呼叫者先算好
+      if (table .and. i == 1) write(*,&#x27;(A,4F13.8)&#x27;) &#x27;  （第 1 步的 dydx = k1）&#x27;, dydx
+      call rk4(y, dydx, n, x, h, yout, derivs)       ! 官方介面：結果放在 yout
+      y = yout
+      x = i * h
+      if (table .and. mod(i, 2) == 0) &amp;
+        write(*,&#x27;(F8.2,2F17.10,ES12.3)&#x27;) x, y(1), exact(dble(x)), abs(dble(y(1)) - exact(dble(x)))
+    end do
+    solve = abs(dble(y(1)) - exact(dble(xend)))
+  end function solve
+
+end module odes_nr
+
+program rk4_nr_main
+  use odes_nr
+  implicit none
+  character(len=60) :: title(2:4), init(2:4), sol(2:4)
+  real(8) :: e1, e2, e3, e4, dummy
+  integer :: n
+
+  title(2) = &quot;y&#x27;&#x27; + 3y&#x27; + 2y = 4x + 6&quot;
+  init(2)  = &quot;y(0)=1, y&#x27;(0)=-1&quot;
+  sol(2)   = &quot;y = -e^(-x) + 2e^(-2x) + 2x&quot;
+  title(3) = &quot;y&#x27;&#x27;&#x27; + y&#x27;&#x27; + 4y&#x27; + 4y = 0&quot;
+  init(3)  = &quot;y(0)=1, y&#x27;(0)=0, y&#x27;&#x27;(0)=0&quot;
+  sol(3)   = &quot;y = 0.8e^(-x) + 0.2cos(2x) + 0.4sin(2x)&quot;
+  title(4) = &quot;y&#x27;&#x27;&#x27;&#x27; + 5y&#x27;&#x27; + 4y = 8&quot;
+  init(4)  = &quot;y(0)=4, y&#x27;(0)=0, y&#x27;&#x27;(0)=-5, y&#x27;&#x27;&#x27;(0)=0&quot;
+  sol(4)   = &quot;y = cos(x) + cos(2x) + 2&quot;
+
+  write(*,&#x27;(A,ES10.2)&#x27;) &#x27;REAL 的機器精度 epsilon(1.0) = &#x27;, epsilon(1.)
+  do n = 2, 4
+    prob = n
+    write(*,&#x27;(/A,I1,A)&#x27;) &#x27;========== &#x27;, n, &#x27; 階常微分方程式（NR 官方 rk4）==========&#x27;
+    write(*,&#x27;(A,A)&#x27;) &#x27;方程式：&#x27;, trim(title(n))
+    write(*,&#x27;(A,A)&#x27;) &#x27;初始條件：&#x27;, trim(init(n))
+    write(*,&#x27;(A,A)&#x27;) &#x27;解析解：&#x27;, trim(sol(n))
+    write(*,&#x27;(A,I1,A)&#x27;) &#x27;改寫成 &#x27;, n, &#x27; 個一階方程式，步長 h = 0.1，從 x = 0 算到 x = 2&#x27;
+    dummy = solve(n, 0.1, 2., .true.)
+    e1 = solve(n, 0.2,   2., .false.)
+    e2 = solve(n, 0.1,   2., .false.)
+    e3 = solve(n, 0.05,  2., .false.)
+    e4 = solve(n, 0.025, 2., .false.)
+    write(*,&#x27;(A)&#x27;) &#x27;  收斂檢查（x = 2 的誤差）：&#x27;
+    write(*,&#x27;(A,ES12.3)&#x27;) &#x27;    h = 0.2  ：&#x27;, e1
+    write(*,&#x27;(A,ES12.3,A,F7.2)&#x27;) &#x27;    h = 0.1  ：&#x27;, e2, &#x27;   誤差比 = &#x27;, e1/e2
+    write(*,&#x27;(A,ES12.3,A,F7.2)&#x27;) &#x27;    h = 0.05 ：&#x27;, e3, &#x27;   誤差比 = &#x27;, e2/e3
+    write(*,&#x27;(A,ES12.3,A,F7.2)&#x27;) &#x27;    h = 0.025：&#x27;, e4, &#x27;   誤差比 = &#x27;, e3/e4
+    write(*,&#x27;(A)&#x27;) &#x27;    （四階方法：步長減半，誤差比應接近 2^4 = 16；&#x27;
+    write(*,&#x27;(A)&#x27;) &#x27;      誤差接近單精度捨入誤差時，比值會偏離 16）&#x27;
+  end do
+end program rk4_nr_main</pre></details>
+<p class="muted">官方副程式 <code>rk4.f</code>（Numerical Recipes in Fortran 77, 2nd ed., §16.1）依授權規定<b>不公開</b>，請參閱原書或你合法取得的副本。</p>
+<details><summary>rk4_ode.f90（自行撰寫的對照版：RK4 與三個題目）</summary><pre>! 用四階隆巨-庫塔法（RK4）求解二階、三階、四階常微分方程式，並與解析解比對驗算
 ! 編譯：gfortran -Wall -Wextra -o rk4_ode rk4_ode.f90
 ! 執行：./rk4_ode
 !
@@ -536,7 +774,7 @@ $ ./rk4_ode
     h = 0.05 ：   2.236E-06   誤差比 =   14.51
     h = 0.025：   1.459E-07   誤差比 =   15.33
     （四階方法：步長減半，誤差比應接近 2^4 = 16）</pre></details>
-<p class="muted">原始檔：<a href="rk4_ode.f90">rk4_ode.f90</a> ｜ <a href="verify_exact.py">verify_exact.py</a> ｜ <a href="run_log.txt">run_log.txt</a> ｜ <a href="verify_log.txt">verify_log.txt</a></p>
+<p class="muted">原始檔：<a href="rk4_nr_main.f90">rk4_nr_main.f90</a> ｜ <a href="nr_run_log.txt">nr_run_log.txt</a> ｜ <a href="nr_dp_check_log.txt">nr_dp_check_log.txt</a> ｜ <a href="rk4_ode.f90">rk4_ode.f90</a> ｜ <a href="verify_exact.py">verify_exact.py</a> ｜ <a href="run_log.txt">run_log.txt</a> ｜ <a href="verify_log.txt">verify_log.txt</a></p>
 </section>
 
 </main></body></html>
