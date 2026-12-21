@@ -42,12 +42,12 @@ blockquote{margin:6px 0;padding:8px 12px;border-left:3px solid var(--accent);bac
 </style>
 </head>
 <body><main>
-<h1>龍格-庫塔法（RK4）解二階、三階、四階常微分方程式</h1>
+<h1>隆巨-庫塔法（RK4）解二階、三階、四階常微分方程式</h1>
 <p class="sub">姓名：熊振勛 ｜ 學號：414210087 ｜ <a href="../">回到作業首頁</a> ｜ GitHub：<a href="https://github.com/Samuel950910/midterm-exam">Samuel950910/midterm-exam</a></p>
 
 <section><h2>題目</h2>
 <p class="q">使用隆巨-庫塔方法求解任意二階三階四階常微分方程式(自行產生題目)，并做驗算。過程答案貼在網上。</p>
-<p class="muted">（題目依作業截圖逐字照錄；「隆巨-庫塔」即龍格-庫塔 Runge-Kutta 法。）</p>
+<p class="muted">（題目依作業截圖逐字照錄；「隆巨-庫塔」即 Runge-Kutta 法。）</p>
 <p>自行產生的三個題目都選有解析解的方程式，這樣可以把 RK4 的數值結果和正確答案比對。</p>
 </section>
 
@@ -59,7 +59,7 @@ blockquote{margin:6px 0;padding:8px 12px;border-left:3px solid var(--accent);bac
 <section><h2>作法</h2>
 <h3>1. 把高階方程式改寫成一階方程式組</h3>
 <p>RK4 一次只能處理一階方程式 Y' = F(x, Y)。n 階方程式令 y₁ = y、y₂ = y'、…、yₙ = y<sup>(n−1)</sup>，就變成 n 個一階方程式；最高階導數由原方程式移項得到。</p>
-<h3>2. 四階龍格-庫塔公式（RK4）</h3>
+<h3>2. 四階隆巨-庫塔公式（RK4）</h3>
 <pre>k1 = F(x,       Y)
 k2 = F(x + h/2, Y + h/2·k1)
 k3 = F(x + h/2, Y + h/2·k2)
@@ -239,7 +239,7 @@ Y(x+h) = Y + h/6·(k1 + 2k2 + 2k3 + k4)</pre>
 </section>
 
 <section><h2>程式碼</h2>
-<details open><summary>rk4_ode.f90（Fortran：RK4 與三個題目）</summary><pre>! 用四階龍格-庫塔法（RK4）求解二階、三階、四階常微分方程式，並與解析解比對驗算
+<details open><summary>rk4_ode.f90（Fortran：RK4 與三個題目）</summary><pre>! 用四階隆巨-庫塔法（RK4）求解二階、三階、四階常微分方程式，並與解析解比對驗算
 ! 編譯：gfortran -Wall -Wextra -o rk4_ode rk4_ode.f90
 ! 執行：./rk4_ode
 !
