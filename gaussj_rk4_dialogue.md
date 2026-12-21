@@ -16,7 +16,7 @@
 
 ### 缺少的部分【整理】
 
-1. **〔缺〕第 17、18 輪的 AI 回覆原文。** 本檔是在這兩輪中產生和更新的，回覆送出時本檔已經寫好，所以只有摘要。請從原始對話補上。
+1. **〔缺〕第 17、18、20 輪的 AI 回覆原文。** 本檔是在這幾輪中產生和更新的，回覆送出時本檔已經寫好，所以只有摘要。請從原始對話補上。
 2. **〔缺〕第 15 輪學生附的圖片。** 本檔只收錄圖片中的文字（下方逐字抄錄），沒有收錄圖片本身。
 3. **〔缺〕一則被系統中斷的 AI 回覆。** 對話中有一則 AI 回覆被系統中斷，內容沒有完整顯示，也沒有收錄在本檔。
 4. **〔缺〕工具的完整輸出。** 本檔只有摘要；實際輸出另存於 `gaussj/run_log.txt`、`gaussj/verify_log.txt`、`rk4/run_log.txt`、`rk4/verify_log.txt`。
@@ -30,6 +30,8 @@
 | （系統通知） | PR #4 合併完成，AI 確認網站發布 | 發布網站 |
 | 17 | 把對話紀錄與兩題的全過程放上網站 | 本檔與網頁 |
 | 18 | 把「龍格-庫塔法」改成「隆巨-庫塔」 | 第 2 題網頁 |
+| 19 | 確認第 1 題是否使用 Numerical Recipes 官方 gaussj | 第 1 題 |
+| 20 | 選擇「在網頁註明為自行撰寫」 | 第 1 題網頁 |
 
 ---
 
@@ -248,6 +250,59 @@ AI 回覆【原文】：
 
 ---
 
+## 第 19 輪：是否使用 Numerical Recipes 官方 gaussj
+
+### 學生提問【原文】
+> 請確認第一題使用的是 Numerical Recipes 官方提供的 gaussj 副程式，而非自行撰寫的同名副程式。請使用合法取得的 Numerical Recipes Fortran 版本，保留原始演算法及呼叫介面，重新編譯、執行及驗算，並在網頁上註明使用的版本、章節及來源。保留原有網頁格式、解題過程及 AI 對話紀錄，並遵守原始碼的授權規定。
+
+### AI 回覆【原文】
+> 〔工具操作〕搜尋整個環境與專案的 Git 紀錄，找不到任何 NR 原始檔
+>
+> Question 1 currently does **not** use the official Numerical Recipes `gaussj`. I wrote a subroutine with the same name myself. I also can't get the official version legally from here, so I haven't changed anything yet.
+>
+> ## Current state
+> - **Where it came from**: `gaussj` in `gaussj/gaussj_inverse.f90` is my own code. The algorithm follows the full-pivoting Gauss-Jordan approach in NR §2.1, including the bookkeeping arrays `ipiv`, `indxr`, `indxc`.
+> - **How it differs from the official version**:
+>   - It uses modern Fortran and double precision (`real(8)`).
+>   - The interface is `gaussj(a, n, b, m)`. The official Fortran 77 version is `SUBROUTINE gaussj(a,n,np,b,m,mp)`, uses single precision `REAL`, and has an extra physical dimension argument `np`.
+>   - I added code to print the matrix after each step.
+> - **Search result**: I searched the whole environment and the project's Git history and found no NR source files.
+> - **What the pages say**: neither the page nor the dialogue record claims it is the official NR version. They also don't say it's my own code, which a reader could misread.
+>
+> ## Why I can't do it directly
+> 1. **I can't get it legally**: NR source is copyrighted and only available by buying a licensed copy (the book's disc or the official download). Copies posted elsewhere online aren't legal, so I won't download them.
+> 2. **The source can't go on the site**: as far as I know, NR licenses allow use on your own computer but don't allow redistributing the source, and that includes posting it online. Your repo and site are public, so publishing `gaussj.f` there would break the license. Check the license terms that came with your copy.
+>
+> ## Two ways forward
+>
+> **Option A: you provide a legal copy (recommended if you have one)**
+> 1. Upload your `gaussj.f` here, from *Numerical Recipes in Fortran 77*, 2nd ed., §2.1.
+> 2. I'll rewrite the main program to call `CALL gaussj(a,n,np,b,m,mp)` with the original interface, unchanged. Then I'll recompile, run, and redo all four checks.
+> 3. The NR source stays out of version control. The site gets only my main program, the run output, and a citation. Citation: W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, *Numerical Recipes in Fortran 77: The Art of Scientific Computing*, 2nd ed., Cambridge University Press, 1992, §2.1 "Gauss-Jordan Elimination".
+> 4. The page layout, solving process, and dialogue record stay as they are; I'll add a new step.
+>
+> Note: the official version doesn't print intermediate matrices, so the "消去過程" section would change to show only the final result. NR's version is single precision, so verification errors will be around 10⁻⁷ instead of the current 10⁻¹⁶.
+>
+> **Option B: keep my own code, and state clearly on the page that it isn't the official version**
+>
+> I'd add to the page and the dialogue record: "This gaussj was written by the AI; it follows the full-pivoting Gauss-Jordan algorithm of NR §2.1 and is not the official NR source." Everything else stays the same.
+>
+> Will you upload your licensed NR `gaussj.f`, or should I just label the page as self-written?
+
+---
+
+## 第 20 輪：選擇註明為自行撰寫
+
+### 學生提問【原文】
+> Label page self-written
+
+### AI 回覆〔缺：回覆原文，以下為摘要【整理】〕
+- 在 `gaussj_inverse.f90` 開頭加上【來源說明】註解：AI 自行撰寫、演算法參考 NR in Fortran 77 2nd ed. §2.1、與官方版的差異。
+- 在第 1 題網頁的題目下方加上「gaussj 來源說明」方框；「作法與過程」、「完整解題過程」和「我與 AI 的對話紀錄」也都補上這件事。
+- 只改註解，重新編譯（exit 0）並執行：輸出與 `run_log.txt` 完全相同，Python 精確驗算結果與 `verify_log.txt` 完全相同。
+
+---
+
 ## 附錄：兩題的完整解題過程【整理】
 
 ### 第 1 題：gaussj 求 4×4 反矩陣
@@ -264,6 +319,8 @@ AI 回覆【原文】：
 | 8 | 寫 `verify_inverse.py`：用 Python 分數精確計算 | det(A) = −1654；與 Fortran 最大差距 4.70E-09（輸出到小數第 8 位造成），PASS |
 | 9 | 產生網頁、瀏覽器實測 | 5 個區塊、沒有 JavaScript 錯誤、手機寬度不會左右捲動、本地連結都有效 |
 | 10 | 提交 `11163e0`、PR #4 | 學生第一次回報「Merged」時實際上尚未合併；第二次合併成功（`c4c5bda`），網站第 10 次發布 success |
+| 11 | 第 19 輪：學生要求確認是否為 NR 官方 gaussj；搜尋環境與 Git 紀錄 | 沒有任何 NR 原始碼，本頁 gaussj 是 AI 自行撰寫；官方原始碼需購買授權，且授權不允許公開散布 |
+| 12 | 第 20 輪：依學生選擇，在程式與網頁加註來源說明；只改註解，重新編譯執行 | exit 0；輸出與驗算結果都與原紀錄完全相同 |
 
 ### 第 2 題：RK4 解二、三、四階常微分方程式
 
