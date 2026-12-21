@@ -48,7 +48,8 @@ blockquote{margin:6px 0;padding:8px 12px;border-left:3px solid var(--accent);bac
 
 <section><h2>題目</h2>
 <p class="q">寫個 fortran 程式，使用 gaussj 找出 4x4 矩陣的反矩陣，并做驗算。過程跟答案貼在網頁上。</p>
-<div class="srcnote"><b>gaussj 來源說明：</b>本頁的 gaussj 副程式<b>由 AI 自行撰寫，並非 Numerical Recipes 官方原始碼</b>。演算法參考 W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, <i>Numerical Recipes in Fortran 77</i>, 2nd ed., Cambridge University Press, 1992，<b>§2.1 Gauss-Jordan Elimination</b>（全主元法）。與官方 Fortran 77 版的差異：使用雙精度 <code>real(8)</code>；介面為 <code>gaussj(a, n, b, m)</code>（官方為 <code>gaussj(a,n,np,b,m,mp)</code>、單精度 <code>REAL</code>）；另加印出每一步的工作矩陣。</div>
+<div class="srcnote"><b>gaussj 來源說明（官方版）：</b>本頁的<b>答案使用 Numerical Recipes 官方 gaussj 副程式</b>，保留原始演算法與呼叫介面 <code>gaussj(a,n,np,b,m,mp)</code>，沒有修改任何一行。版本與章節：W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, <i>Numerical Recipes in Fortran 77: The Art of Scientific Computing</i>, 2nd ed., Cambridge University Press, 1992，<b>§2.1 Gauss-Jordan Elimination</b>。來源：由學生提供的官方檔案 <code>gaussj.f</code>，檔尾標示 “(C) Copr. 1986-92 Numerical Recipes Software”。<b>依 Numerical Recipes 授權規定，官方原始碼不公開</b>，所以本頁和 GitHub 都沒有放 <code>gaussj.f</code>，只放 AI 寫的主程式 <code>gaussj_nr_main.f90</code> 與實際執行紀錄。</div>
+<div class="srcnote"><b>對照用的自行撰寫版：</b>本頁另保留一個<b>由 AI 自行撰寫、並非 Numerical Recipes 官方原始碼</b>的 gaussj（在 <code>gaussj_inverse.f90</code> 中），用來印出消去的每一步並作為對照。演算法參考 W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, <i>Numerical Recipes in Fortran 77</i>, 2nd ed., Cambridge University Press, 1992，<b>§2.1 Gauss-Jordan Elimination</b>（全主元法）。與官方 Fortran 77 版的差異：使用雙精度 <code>real(8)</code>；介面為 <code>gaussj(a, n, b, m)</code>（官方為 <code>gaussj(a,n,np,b,m,mp)</code>、單精度 <code>REAL</code>）；另加印出每一步的工作矩陣。</div>
 <p>自訂矩陣：</p>
 <pre>    |  2   1   8  -5 |
 A = |  3   6  -4   2 |
@@ -57,16 +58,19 @@ A = |  3   6  -4   2 |
 </section>
 
 <section><h2>答案</h2>
-<div class="ans"><b>A 的反矩陣 A<sup>-1</sup>（gaussj 計算結果）</b></div>
-<div class="tw"><table><tr><td class="n">0.00967352</td><td class="n">0.02781137</td><td class="n">0.25151149</td><td class="n">-0.10882709</td></tr><tr><td class="n">0.07073761</td><td class="n">0.14087062</td><td class="n">-0.16082225</td><td class="n">0.07920193</td></tr><tr><td class="n">0.11185006</td><td class="n">0.00906892</td><td class="n">-0.09189843</td><td class="n">0.11668682</td></tr><tr><td class="n">-0.00302297</td><td class="n">0.05380895</td><td class="n">-0.07859734</td><td class="n">0.15900846</td></tr></table></div>
+<div class="ans"><b>A 的反矩陣 A<sup>-1</sup>（Numerical Recipes 官方 gaussj 計算結果，單精度 REAL）</b></div>
+<div class="tw"><table><tr><td class="n">0.00967352</td><td class="n">0.02781136</td><td class="n">0.25151148</td><td class="n">-0.10882708</td></tr><tr><td class="n">0.07073761</td><td class="n">0.14087062</td><td class="n">-0.16082224</td><td class="n">0.07920193</td></tr><tr><td class="n">0.11185006</td><td class="n">0.00906893</td><td class="n">-0.09189843</td><td class="n">0.11668682</td></tr><tr><td class="n">-0.00302297</td><td class="n">0.05380895</td><td class="n">-0.07859734</td><td class="n">0.15900847</td></tr></table></div>
 <p>以分數表示的精確值（det(A) = -1654）：</p>
 <div class="tw"><table><tr><td class="n">8/827</td><td class="n">23/827</td><td class="n">208/827</td><td class="n">-90/827</td></tr><tr><td class="n">117/1654</td><td class="n">233/1654</td><td class="n">-133/827</td><td class="n">131/1654</td></tr><tr><td class="n">185/1654</td><td class="n">15/1654</td><td class="n">-76/827</td><td class="n">193/1654</td></tr><tr><td class="n">-5/1654</td><td class="n">89/1654</td><td class="n">-65/827</td><td class="n">263/1654</td></tr></table></div>
-<p>驗算全部通過 <span class="pass">PASS</span>：A·A<sup>-1</sup> 與 A<sup>-1</sup>·A 和單位矩陣的最大誤差都只有 2.22E-16（電腦浮點數的極限），和精確分數值的最大差距 4.70e-09（只是輸出到小數第 8 位造成的）。</p>
+<p>官方版驗算全部通過 <span class="pass">PASS</span>：A·A<sup>-1</sup>、A<sup>-1</sup>·A 和單位矩陣的最大誤差 1.19E-07、5.96E-08，大約是單精度的機器精度 1.19E-07（約 7 位有效數字）；和精確分數值的最大差距 9.09e-09。</p>
+<p><b>對照：自行撰寫版（雙精度 real(8)）的結果</b></p>
+<div class="tw"><table><tr><td class="n">0.00967352</td><td class="n">0.02781137</td><td class="n">0.25151149</td><td class="n">-0.10882709</td></tr><tr><td class="n">0.07073761</td><td class="n">0.14087062</td><td class="n">-0.16082225</td><td class="n">0.07920193</td></tr><tr><td class="n">0.11185006</td><td class="n">0.00906892</td><td class="n">-0.09189843</td><td class="n">0.11668682</td></tr><tr><td class="n">-0.00302297</td><td class="n">0.05380895</td><td class="n">-0.07859734</td><td class="n">0.15900846</td></tr></table></div>
+<p>自行撰寫版的誤差 2.22E-16，是雙精度的極限；和精確值的最大差距 4.70e-09（只是輸出到小數第 8 位造成的）。兩個版本的反矩陣最大相差 1.00e-08。</p>
 </section>
 
 <section><h2>作法與過程</h2>
 <h3>1. gaussj 是什麼</h3>
-<p>gaussj 是 <b>Gauss-Jordan 消去法</b>的副程式（本頁版本由 AI 自行撰寫，演算法同 Numerical Recipes §2.1，見上方來源說明）。對矩陣做列運算，把 A 化成單位矩陣 I；對 I 做同樣的運算，就會得到 A<sup>-1</sup>。gaussj 用「全主元」：每一步都挑剩下元素中絕對值最大的當主元，減少捨入誤差；而且直接在原陣列上運算，最後原本的 A 就被改寫成 A<sup>-1</sup>。</p>
+<p>gaussj 是 <b>Gauss-Jordan 消去法</b>的副程式（答案用 Numerical Recipes §2.1 官方版；下面第 2～4 點的逐步輸出來自自行撰寫的對照版，兩者演算法相同，見上方來源說明）。對矩陣做列運算，把 A 化成單位矩陣 I；對 I 做同樣的運算，就會得到 A<sup>-1</sup>。gaussj 用「全主元」：每一步都挑剩下元素中絕對值最大的當主元，減少捨入誤差；而且直接在原陣列上運算，最後原本的 A 就被改寫成 A<sup>-1</sup>。</p>
 <h3>2. 每一步做的事</h3>
 <ol>
 <li><b>找主元</b>：在還沒用過的列與行中，找絕對值最大的元素。</li>
@@ -75,10 +79,10 @@ A = |  3   6  -4   2 |
 <li><b>消去</b>：用主元列把其他各列在這一行的數值消成 0。</li>
 <li>重複 4 次後，<b>把列交換以相反順序換回「行」</b>，得到順序正確的反矩陣。</li>
 </ol>
-<h3>3. 編譯與執行</h3>
+<h3>3. 編譯與執行（自行撰寫的對照版）</h3>
 <pre>gfortran -Wall -Wextra -o gaussj_inverse gaussj_inverse.f90
 ./gaussj_inverse</pre>
-<h3>4. 實際執行輸出（消去過程）</h3>
+<h3>4. 實際執行輸出（消去過程，自行撰寫的對照版）</h3>
 <pre>$ gfortran -Wall -Wextra -o gaussj_inverse gaussj_inverse.f90
 exit code: 0
 $ ./gaussj_inverse
@@ -129,9 +133,97 @@ $ ./gaussj_inverse
     0.07073761    0.14087062   -0.16082225    0.07920193
     0.11185006    0.00906892   -0.09189843    0.11668682
    -0.00302297    0.05380895   -0.07859734    0.15900846</pre>
+<h3>5. 使用 Numerical Recipes 官方 gaussj（原始呼叫介面）</h3>
+<p>主程式 <code>gaussj_nr_main.f90</code> 用官方原本的介面呼叫：<code>call gaussj(a, n, np, b, m, mp)</code>。官方程式是 Fortran 77、單精度 <code>REAL</code>，所以主程式也用 <code>REAL</code>。</p>
+<div class="tw"><table><tr><th>參數</th><th>意思</th><th>本題的值</th></tr>
+<tr><td><code>a(np,np)</code></td><td>輸入矩陣 A；執行後被改寫成 A<sup>-1</sup></td><td>4×4 矩陣 A</td></tr>
+<tr><td><code>n</code></td><td>矩陣實際大小</td><td>4</td></tr>
+<tr><td><code>np</code></td><td>陣列宣告的實體大小（Fortran 77 沒有可調大小陣列，需另外傳入）</td><td>4</td></tr>
+<tr><td><code>b(np,mp)</code></td><td>右邊向量；執行後被改寫成解 x</td><td>b = A·(1,2,3,4)</td></tr>
+<tr><td><code>m</code></td><td>右邊向量的個數</td><td>1</td></tr>
+<tr><td><code>mp</code></td><td>b 宣告的實體行數</td><td>1</td></tr></table></div>
+<p>編譯與執行（官方 <code>gaussj.f</code> 只放在本機，不上傳）：</p>
+<pre>gfortran -Wall -Wextra -c gaussj.f
+gfortran -Wall -Wextra -o gaussj_nr gaussj_nr_main.f90 gaussj.o
+./gaussj_nr</pre>
+<p>編譯 <code>gaussj.f</code> 時有 3 個警告：2 個是 <code>PAUSE</code>（新版 Fortran 已刪除的舊語法，只有矩陣奇異時才會執行到），1 個是實數用 <code>.eq.</code> 比較。警告都來自官方原始碼本身，為了保留原樣<b>沒有修改</b>；結果 exit 0。記錄編譯過程時加了 <code>-fno-diagnostics-show-caret</code>，這樣警告訊息就不會引用官方原始碼。</p>
+<p>實際執行輸出（<a href="nr_run_log.txt">nr_run_log.txt</a>）：</p>
+<pre>$ gfortran -Wall -Wextra -fno-diagnostics-show-caret -c gaussj.f
+gaussj.f:22:72: Warning: Deleted feature: PAUSE statement at (1)
+gaussj.f:42:72: Warning: Deleted feature: PAUSE statement at (1)
+gaussj.f:42:12: Warning: Equality comparison for REAL(4) at (1) [-Wcompare-reals]
+exit code: 0
+$ gfortran -Wall -Wextra -o gaussj_nr gaussj_nr_main.f90 gaussj.o
+exit code: 0
+$ ./gaussj_nr
+
+矩陣 A
+    2.00000000    1.00000000    8.00000000   -5.00000000
+    3.00000000    6.00000000   -4.00000000    2.00000000
+    4.00000000   -2.00000000    1.00000000    3.00000000
+    1.00000000   -3.00000000    2.00000000    7.00000000
+右邊向量 b = A*(1,2,3,4) =     8.0000   11.0000   15.0000   29.0000
+
+反矩陣 A^-1（NR 官方 gaussj 結果）
+    0.00967352    0.02781136    0.25151148   -0.10882708
+    0.07073761    0.14087062   -0.16082224    0.07920193
+    0.11185006    0.00906893   -0.09189843    0.11668682
+   -0.00302297    0.05380895   -0.07859734    0.15900847</pre>
+<h3>6. 官方版與自行撰寫版的差異</h3>
+<div class="tw"><table><tr><th>項目</th><th>NR 官方 gaussj（§2.1）</th><th>自行撰寫的對照版</th></tr>
+<tr><td>來源</td><td>學生提供的官方檔案，原封不動</td><td>AI 自行撰寫</td></tr>
+<tr><td>演算法</td><td>Gauss-Jordan 全主元</td><td>相同</td></tr>
+<tr><td>呼叫介面</td><td><code>gaussj(a,n,np,b,m,mp)</code></td><td><code>gaussj(a, n, b, m)</code></td></tr>
+<tr><td>數值精度</td><td>單精度 <code>REAL</code></td><td>雙精度 <code>real(8)</code></td></tr>
+<tr><td>A·A<sup>-1</sup> 誤差</td><td>1.19E-07</td><td>2.22E-16</td></tr>
+<tr><td>工作陣列</td><td>固定上限 <code>NMAX = 50</code></td><td>依 n 自動配置</td></tr>
+<tr><td>奇異矩陣</td><td><code>pause</code> 暫停</td><td>印出訊息後停止</td></tr>
+<tr><td>中間過程</td><td>不印</td><td>印出每一步的工作矩陣</td></tr></table></div>
 </section>
 
 <section><h2>驗算</h2>
+<h3>官方 gaussj（單精度）</h3>
+<table>
+<tr><th>驗算方法</th><th>結果</th></tr>
+<tr><td>A × A<sup>-1</sup> 是否等於 I</td><td>最大誤差 1.19E-07 <span class="pass">PASS</span></td></tr>
+<tr><td>A<sup>-1</sup> × A 是否等於 I</td><td>最大誤差 5.96E-08 <span class="pass">PASS</span></td></tr>
+<tr><td>同時解 A x = b，看能否解回 x = (1,2,3,4)</td><td>最大誤差 2.38E-07；A x − b 最大 1.91E-06 <span class="pass">PASS</span></td></tr>
+<tr><td>Python 用分數精確計算反矩陣，和官方版比對（容許誤差 1e-6）</td><td>最大差距 9.09e-09 <span class="pass">PASS</span></td></tr>
+</table>
+<p class="muted">單精度只有約 7 位有效數字（機器精度 1.19E-07），所以誤差大約是 10⁻⁷，比雙精度版的 10⁻¹⁶ 大。這是正常的，不代表算錯。</p>
+<pre>===== 驗算（單精度 REAL）=====
+
+A * A^-1（應為單位矩陣 I）
+    0.99999994    0.00000001    0.00000000   -0.00000003
+    0.00000002    1.00000000    0.00000006    0.00000000
+   -0.00000000   -0.00000001    0.99999988    0.00000003
+    0.00000000    0.00000001    0.00000003    1.00000012
+  max |A*A^-1 - I| =   1.19E-07
+
+A^-1 * A（應為單位矩陣 I）
+    1.00000000   -0.00000003    0.00000001   -0.00000003
+   -0.00000001    1.00000000    0.00000001   -0.00000005
+    0.00000003    0.00000000    1.00000000    0.00000006
+    0.00000003   -0.00000003    0.00000003    1.00000000
+  max |A^-1*A - I| =   5.96E-08
+
+gaussj 解出的 x   =   0.99999976  2.00000024  3.00000024  4.00000000
+正確答案 x        =   1.00000000  2.00000000  3.00000000  4.00000000
+  max |x - 正確答案| =   2.38E-07
+  max |A*x - b|     =   1.91E-06
+單精度機器精度 epsilon(1.0) =   1.19E-07
+exit code: 0</pre>
+<p>Python 精確驗算（<a href="nr_verify_log.txt">nr_verify_log.txt</a>）：</p>
+<pre>$ ./gaussj_nr | python3 verify_inverse.py 1e-6
+det(A) = -1654
+精確反矩陣 A^-1（分數）：
+       8/827      23/827     208/827     -90/827
+    117/1654    233/1654    -133/827    131/1654
+    185/1654     15/1654     -76/827    193/1654
+     -5/1654     89/1654     -65/827    263/1654
+Fortran 結果與精確值的最大差距 = 9.09e-09（容許誤差 1e-06；單精度約 7 位有效數字）
+驗算結果： PASS</pre>
+<h3>對照：自行撰寫版（雙精度）</h3>
 <table>
 <tr><th>驗算方法</th><th>結果</th></tr>
 <tr><td>A × A<sup>-1</sup> 是否等於 I</td><td>最大誤差 2.22E-16 <span class="pass">PASS</span></td></tr>
@@ -172,7 +264,7 @@ Fortran 結果與精確值的最大差距 = 4.70e-09（Fortran 輸出到小數�
 
 <section><h2>完整解題過程（依時間順序）</h2>
 <p>以下是 AI 實際解這一題的每一步，包含遇到的問題與修正。<span class="nb">整理</span></p>
-<div class="tw"><table><tr><th>步驟</th><th>做了什麼</th><th>實際結果</th></tr><tr><td>1</td><td>檢查環境、同步分支</td><td>gfortran 13.3.0、gh 2.89.0；工作分支快轉到 <code>5d11fee</code></td></tr><tr><td>2</td><td>寫 <code>gaussj_inverse.f90</code>：第一版矩陣各列為 4 −2 1 3／3 6 −4 2／2 1 8 −5／1 −3 2 7；寫 gaussj 副程式（全主元），印出每一步並驗算</td><td>—</td></tr><tr><td>3</td><td>第一次編譯 <code>gfortran -Wall -Wextra</code></td><td><span class="err">失敗</span>：<code>Unequal character lengths (26/27) in MERGE intrinsic</code>；另有警告 <code>Equality comparison for REAL(8)</code></td></tr><tr><td>4</td><td>修正：<code>merge</code> 改成 if/else；主元判斷改成 <code>abs(主元) &lt; 1d-12</code></td><td>重新編譯 exit 0，沒有警告</td></tr><tr><td>5</td><td>執行第一版</td><td>4 個主元剛好都在對角線上（(3,3)、(4,4)、(2,2)、(1,1)），「交換列」沒有執行到；A·A<sup>-1</sup> 誤差 2.22E-16</td></tr><tr><td>6</td><td>為了展示完整流程，把矩陣第 1、3 列對調（即本頁的 A）</td><td>第 1 步主元 8 在 (1,3)，交換第 1、3 列；最後把行換回，反矩陣順序正確</td></tr><tr><td>7</td><td>驗算：A·A<sup>-1</sup>、A<sup>-1</sup>·A、解 Ax = b</td><td>誤差 2.22E-16、2.22E-16；x 誤差 4.44E-16，Ax − b 為 1.78E-15</td></tr><tr><td>8</td><td>寫 <code>verify_inverse.py</code>，用 Python 分數精確計算反矩陣</td><td>det(A) = -1654；與 Fortran 最大差距 4.70e-09，PASS</td></tr><tr><td>9</td><td>產生網頁、瀏覽器實測</td><td>沒有 JavaScript 錯誤、手機寬度不會左右捲動、本地連結都有效</td></tr><tr><td>10</td><td>提交 <code>11163e0</code>、建立 PR #4</td><td>學生第一次回報「Merged」時實際尚未合併；第二次合併成功（<code>c4c5bda</code>），網站第 10 次發布 success</td></tr><tr><td>11</td><td>學生要求確認是否使用 Numerical Recipes 官方 gaussj：搜尋整個環境與 Git 紀錄</td><td>沒有任何 NR 原始碼；本頁 gaussj 是 AI 自行撰寫。官方原始碼需購買授權取得，且授權不允許公開散布，所以沒有放上公開網站</td></tr><tr><td>12</td><td>依學生選擇，在程式開頭與本頁加註來源說明；只改註解，重新編譯並執行</td><td>exit 0；執行輸出與 <code>run_log.txt</code>、精確驗算結果與 <code>verify_log.txt</code> 完全相同</td></tr></table></div>
+<div class="tw"><table><tr><th>步驟</th><th>做了什麼</th><th>實際結果</th></tr><tr><td>1</td><td>檢查環境、同步分支</td><td>gfortran 13.3.0、gh 2.89.0；工作分支快轉到 <code>5d11fee</code></td></tr><tr><td>2</td><td>寫 <code>gaussj_inverse.f90</code>：第一版矩陣各列為 4 −2 1 3／3 6 −4 2／2 1 8 −5／1 −3 2 7；寫 gaussj 副程式（全主元），印出每一步並驗算</td><td>—</td></tr><tr><td>3</td><td>第一次編譯 <code>gfortran -Wall -Wextra</code></td><td><span class="err">失敗</span>：<code>Unequal character lengths (26/27) in MERGE intrinsic</code>；另有警告 <code>Equality comparison for REAL(8)</code></td></tr><tr><td>4</td><td>修正：<code>merge</code> 改成 if/else；主元判斷改成 <code>abs(主元) &lt; 1d-12</code></td><td>重新編譯 exit 0，沒有警告</td></tr><tr><td>5</td><td>執行第一版</td><td>4 個主元剛好都在對角線上（(3,3)、(4,4)、(2,2)、(1,1)），「交換列」沒有執行到；A·A<sup>-1</sup> 誤差 2.22E-16</td></tr><tr><td>6</td><td>為了展示完整流程，把矩陣第 1、3 列對調（即本頁的 A）</td><td>第 1 步主元 8 在 (1,3)，交換第 1、3 列；最後把行換回，反矩陣順序正確</td></tr><tr><td>7</td><td>驗算：A·A<sup>-1</sup>、A<sup>-1</sup>·A、解 Ax = b</td><td>誤差 2.22E-16、2.22E-16；x 誤差 4.44E-16，Ax − b 為 1.78E-15</td></tr><tr><td>8</td><td>寫 <code>verify_inverse.py</code>，用 Python 分數精確計算反矩陣</td><td>det(A) = -1654；與 Fortran 最大差距 4.70e-09，PASS</td></tr><tr><td>9</td><td>產生網頁、瀏覽器實測</td><td>沒有 JavaScript 錯誤、手機寬度不會左右捲動、本地連結都有效</td></tr><tr><td>10</td><td>提交 <code>11163e0</code>、建立 PR #4</td><td>學生第一次回報「Merged」時實際尚未合併；第二次合併成功（<code>c4c5bda</code>），網站第 10 次發布 success</td></tr><tr><td>11</td><td>學生要求確認是否使用 Numerical Recipes 官方 gaussj：搜尋整個環境與 Git 紀錄</td><td>沒有任何 NR 原始碼；本頁 gaussj 是 AI 自行撰寫。官方原始碼需購買授權取得，且授權不允許公開散布，所以沒有放上公開網站</td></tr><tr><td>12</td><td>依學生選擇，在程式開頭與本頁加註來源說明；只改註解，重新編譯並執行</td><td>exit 0；執行輸出與 <code>run_log.txt</code>、精確驗算結果與 <code>verify_log.txt</code> 完全相同</td></tr><tr><td>13</td><td>學生上傳官方 <code>gaussj.f</code>：原封不動複製到本機，並加入 <code>.gitignore</code>（不上傳）</td><td>檔尾標示 (C) Copr. 1986-92 Numerical Recipes Software；介面 <code>gaussj(a,n,np,b,m,mp)</code>、單精度 <code>REAL</code></td></tr><tr><td>14</td><td>寫主程式 <code>gaussj_nr_main.f90</code>，用官方介面呼叫；編譯官方檔與主程式</td><td>官方檔有 3 個警告（2 個 PAUSE、1 個實數相等比較），未修改；兩次編譯都是 exit 0</td></tr><tr><td>15</td><td>執行官方版並驗算</td><td>A·A<sup>-1</sup> 誤差 1.19E-07、A<sup>-1</sup>·A 誤差 5.96E-08；x 誤差 2.38E-07，Ax − b 為 1.91E-06</td></tr><tr><td>16</td><td><code>verify_inverse.py</code> 加上可選的容許誤差參數（不帶參數時行為不變），用 1e-6 驗算官方版</td><td>與精確分數最大差距 9.09e-09，PASS；原雙精度版驗算結果與 <code>verify_log.txt</code> 完全相同；兩版反矩陣最大相差 1.00e-08</td></tr></table></div>
 </section>
 
 <section><h2>我與 AI 的對話紀錄</h2>
@@ -205,10 +297,102 @@ Fortran 結果與精確值的最大差距 = 4.70e-09（Fortran 輸出到小數�
 <div class="who">AI 的處理 <span class="nb">整理</span></div>
 <ul><li>在本頁題目下方與程式開頭加上「gaussj 來源說明」：AI 自行撰寫、演算法參考 NR §2.1、與官方版的差異。</li>
 <li>只改註解，重新編譯與驗算，結果與原紀錄完全相同。</li></ul>
+<div class="who">我的提問（第 21 輪）<span class="xb">原文</span></div>
+<blockquote>可以使用官方的原始碼嗎</blockquote>
+<div class="who">AI 回覆（第 21 輪）<span class="xb">節錄</span></div>
+<blockquote>可以，但要你手上有<b>合法取得</b>的副本才行，而且原始碼不能公開放到網路上。…… <code>gaussj.f</code> 會加進 <code>.gitignore</code>，<b>不會上傳到 GitHub 或網站</b>。…… 官方版是單精度，驗算誤差會從現在的約 10⁻¹⁶ 變成約 10⁻⁷。這是正常的，不代表算錯。</blockquote>
+<div class="who">我的回覆（第 22 輪）<span class="xb">原文</span></div>
+<blockquote>那部用了</blockquote>
+<div class="who">AI 回覆（第 22 輪）<span class="xb">節錄</span></div>
+<blockquote>我理解你的意思是「那不用了」：第 1 題維持用我自己寫的 gaussj，不改用官方原始碼。如果我理解錯了，再跟我說。</blockquote>
+<div class="who">我的動作（第 24 輪）<span class="xb">原文</span></div>
+<blockquote>〔上傳檔案 <code>gaussj.f</code>，沒有附文字〕</blockquote>
+<div class="who">AI 的處理 <span class="nb">整理</span></div>
+<ul><li>改用官方 <code>gaussj.f</code>（原封不動、不公開），寫主程式用官方介面 <code>gaussj(a,n,np,b,m,mp)</code> 呼叫，重新編譯、執行與驗算，全部 PASS。</li>
+<li>本頁答案換成官方版結果，並註明版本、章節與來源；自行撰寫版保留作為對照與逐步過程。</li>
+<li>AI 無法自行確認這份檔案的授權，請以學生取得時的授權條款為準。</li>
+<li>本輪 AI 回覆原文寫入時尚未送出，請以學生保存的原始對話為準。</li></ul>
 </section>
 
 <section><h2>程式碼</h2>
-<details open><summary>gaussj_inverse.f90（Fortran 主程式與 gaussj 副程式）</summary><pre>! 用 Gauss-Jordan 消去法（gaussj，全主元）求 4x4 矩陣的反矩陣，並驗算
+<details open><summary>gaussj_nr_main.f90（呼叫 NR 官方 gaussj 的主程式，AI 撰寫）</summary><pre>! 使用 Numerical Recipes 官方 gaussj 副程式求 4x4 矩陣的反矩陣，並做驗算
+!
+! 【來源說明】
+!   gaussj：W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery,
+!     Numerical Recipes in Fortran 77: The Art of Scientific Computing, 2nd ed.,
+!     Cambridge University Press, 1992, §2.1 Gauss-Jordan Elimination。
+!     檔案 gaussj.f 由學生提供（檔尾標示 (C) Copr. 1986-92 Numerical Recipes Software），
+!     原封不動使用；依 Numerical Recipes 授權規定不公開散布，所以不放進 GitHub 與網站。
+!   本主程式（gaussj_nr_main.f90）由 AI 撰寫，只負責準備資料、呼叫 gaussj、印出結果與驗算。
+!
+! 編譯：gfortran -Wall -Wextra -c gaussj.f
+!       gfortran -Wall -Wextra -o gaussj_nr gaussj_nr_main.f90 gaussj.o
+! 執行：./gaussj_nr
+program gaussj_nr_main
+  implicit none
+  ! 官方 gaussj 的呼叫介面（原樣照抄參數型態：單精度 REAL）
+  interface
+    subroutine gaussj(a, n, np, b, m, mp)
+      integer :: n, np, m, mp
+      real :: a(np, np), b(np, mp)
+    end subroutine gaussj
+  end interface
+  integer, parameter :: n = 4, np = 4    ! n：實際大小；np：陣列宣告的實體大小
+  integer, parameter :: m = 1, mp = 1    ! m：右邊向量的個數；mp：b 宣告的實體行數
+  real :: a0(np, np), a(np, np), b(np, mp), xtrue(n), eye(n, n), prod(n, n), r(n)
+  integer :: i
+
+  ! 與自行撰寫版本相同的矩陣（逐列寫出，reshape 是依行填，所以要轉置）
+  a0 = transpose(reshape([ 2.,  1.,  8., -5., &amp;
+                           3.,  6., -4.,  2., &amp;
+                           4., -2.,  1.,  3., &amp;
+                           1., -3.,  2.,  7.], [4, 4]))
+  xtrue = [1., 2., 3., 4.]
+  b(:, 1) = matmul(a0, xtrue)            ! b = A * (1,2,3,4)，所以 Ax = b 的正確答案是 (1,2,3,4)
+
+  call print_matrix(&#x27;矩陣 A&#x27;, a0)
+  write(*,&#x27;(A,4F10.4)&#x27;) &#x27;右邊向量 b = A*(1,2,3,4) = &#x27;, b(:, 1)
+
+  a = a0
+  call gaussj(a, n, np, b, m, mp)        ! 官方介面：a 換成 A^-1，b 換成解 x
+
+  call print_matrix(&#x27;反矩陣 A^-1（NR 官方 gaussj 結果）&#x27;, a)
+
+  eye = 0.
+  do i = 1, n
+    eye(i, i) = 1.
+  end do
+
+  write(*,&#x27;(/A)&#x27;) &#x27;===== 驗算（單精度 REAL）=====&#x27;
+  prod = matmul(a0, a)
+  call print_matrix(&#x27;A * A^-1（應為單位矩陣 I）&#x27;, prod)
+  write(*,&#x27;(A,ES10.2)&#x27;) &#x27;  max |A*A^-1 - I| = &#x27;, maxval(abs(prod - eye))
+  prod = matmul(a, a0)
+  call print_matrix(&#x27;A^-1 * A（應為單位矩陣 I）&#x27;, prod)
+  write(*,&#x27;(A,ES10.2)&#x27;) &#x27;  max |A^-1*A - I| = &#x27;, maxval(abs(prod - eye))
+
+  write(*,&#x27;(/A,4F12.8)&#x27;) &#x27;gaussj 解出的 x   = &#x27;, b(:, 1)
+  write(*,&#x27;(A,4F12.8)&#x27;)  &#x27;正確答案 x        = &#x27;, xtrue
+  write(*,&#x27;(A,ES10.2)&#x27;)  &#x27;  max |x - 正確答案| = &#x27;, maxval(abs(b(:, 1) - xtrue))
+  r = matmul(a0, b(:, 1)) - matmul(a0, xtrue)
+  write(*,&#x27;(A,ES10.2)&#x27;)  &#x27;  max |A*x - b|     = &#x27;, maxval(abs(r))
+  write(*,&#x27;(A,ES10.2)&#x27;)  &#x27;單精度機器精度 epsilon(1.0) = &#x27;, epsilon(1.)
+
+contains
+
+  subroutine print_matrix(title, x)
+    character(len=*), intent(in) :: title
+    real, intent(in) :: x(:, :)
+    integer :: k
+    write(*,&#x27;(/A)&#x27;) title
+    do k = 1, size(x, 1)
+      write(*,&#x27;(4F14.8)&#x27;) x(k, :)
+    end do
+  end subroutine print_matrix
+
+end program gaussj_nr_main</pre></details>
+<p class="muted">官方副程式 <code>gaussj.f</code>（Numerical Recipes in Fortran 77, 2nd ed., §2.1）依授權規定<b>不公開</b>，請參閱原書或你合法取得的副本。</p>
+<details><summary>gaussj_inverse.f90（自行撰寫的對照版：主程式與 gaussj 副程式）</summary><pre>! 用 Gauss-Jordan 消去法（gaussj，全主元）求 4x4 矩陣的反矩陣，並驗算
 !
 ! 【來源說明】本程式中的 gaussj 副程式由 AI 自行撰寫，並非 Numerical Recipes 官方原始碼。
 !   演算法參考：W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery,
@@ -345,6 +529,7 @@ contains
 end program gaussj_inverse</pre></details>
 <details><summary>verify_inverse.py（Python 精確驗算）</summary><pre>&quot;&quot;&quot;獨立驗算：用 Python 的分數（Fraction）精確計算 A 的反矩陣，再與 Fortran 輸出比對。
 用法：./gaussj_inverse | python3 verify_inverse.py
+      ./gaussj_nr | python3 verify_inverse.py 1e-6   （NR 官方單精度版，容許誤差放寬為 1e-6）
 &quot;&quot;&quot;
 import sys
 from fractions import Fraction as F
@@ -354,6 +539,7 @@ A = [[2, 1, 8, -5],
      [4, -2, 1, 3],
      [1, -3, 2, 7]]
 n = 4
+tol = float(sys.argv[1]) if len(sys.argv) &gt; 1 else 1e-8   # 容許誤差：雙精度版 1e-8，單精度版 1e-6
 
 # 精確的 Gauss-Jordan：[A | I] → [I | A^-1]，全程用分數，沒有捨入誤差
 M = [[F(A[i][j]) for j in range(n)] + [F(int(i == j)) for j in range(n)] for i in range(n)]
@@ -391,9 +577,12 @@ k = next(i for i, s in enumerate(lines) if s.startswith(&quot;反矩陣 A^-1&quo
 fort = [[float(v) for v in lines[k + 1 + i].split()] for i in range(n)]
 
 err = max(abs(fort[i][j] - float(exact[i][j])) for i in range(n) for j in range(n))
-print(f&quot;Fortran 結果與精確值的最大差距 = {err:.2e}（Fortran 輸出到小數第 8 位）&quot;)
-print(&quot;驗算結果：&quot;, &quot;PASS&quot; if err &lt; 1e-8 else &quot;FAIL&quot;)</pre></details>
-<p class="muted">原始檔：<a href="gaussj_inverse.f90">gaussj_inverse.f90</a> ｜ <a href="verify_inverse.py">verify_inverse.py</a> ｜ <a href="run_log.txt">run_log.txt</a> ｜ <a href="verify_log.txt">verify_log.txt</a></p>
+if len(sys.argv) &gt; 1:
+    print(f&quot;Fortran 結果與精確值的最大差距 = {err:.2e}（容許誤差 {tol:.0e}；單精度約 7 位有效數字）&quot;)
+else:
+    print(f&quot;Fortran 結果與精確值的最大差距 = {err:.2e}（Fortran 輸出到小數第 8 位）&quot;)
+print(&quot;驗算結果：&quot;, &quot;PASS&quot; if err &lt; tol else &quot;FAIL&quot;)</pre></details>
+<p class="muted">原始檔：<a href="gaussj_nr_main.f90">gaussj_nr_main.f90</a> ｜ <a href="nr_run_log.txt">nr_run_log.txt</a> ｜ <a href="nr_verify_log.txt">nr_verify_log.txt</a> ｜ <a href="gaussj_inverse.f90">gaussj_inverse.f90</a> ｜ <a href="verify_inverse.py">verify_inverse.py</a> ｜ <a href="run_log.txt">run_log.txt</a> ｜ <a href="verify_log.txt">verify_log.txt</a></p>
 </section>
 
 </main></body></html>
