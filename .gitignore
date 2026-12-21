@@ -3,3 +3,6 @@ sum
 gaussj/gaussj_inverse
 rk4/rk4_ode
 *.mod
+# Numerical Recipes 官方原始碼：授權不允許公開散布，只放在本機，不上傳
+gaussj/gaussj.f
+gaussj/gaussj_nr

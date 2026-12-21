@@ -1,5 +1,6 @@
 """獨立驗算：用 Python 的分數（Fraction）精確計算 A 的反矩陣，再與 Fortran 輸出比對。
 用法：./gaussj_inverse | python3 verify_inverse.py
+      ./gaussj_nr | python3 verify_inverse.py 1e-6   （NR 官方單精度版，容許誤差放寬為 1e-6）
 """
 import sys
 from fractions import Fraction as F
@@ -9,6 +10,7 @@ A = [[2, 1, 8, -5],
      [4, -2, 1, 3],
      [1, -3, 2, 7]]
 n = 4
+tol = float(sys.argv[1]) if len(sys.argv) > 1 else 1e-8   # 容許誤差：雙精度版 1e-8，單精度版 1e-6
 
 # 精確的 Gauss-Jordan：[A | I] → [I | A^-1]，全程用分數，沒有捨入誤差
 M = [[F(A[i][j]) for j in range(n)] + [F(int(i == j)) for j in range(n)] for i in range(n)]
@@ -46,5 +48,8 @@ k = next(i for i, s in enumerate(lines) if s.startswith("反矩陣 A^-1"))
 fort = [[float(v) for v in lines[k + 1 + i].split()] for i in range(n)]
 
 err = max(abs(fort[i][j] - float(exact[i][j])) for i in range(n) for j in range(n))
-print(f"Fortran 結果與精確值的最大差距 = {err:.2e}（Fortran 輸出到小數第 8 位）")
-print("驗算結果：", "PASS" if err < 1e-8 else "FAIL")
+if len(sys.argv) > 1:
+    print(f"Fortran 結果與精確值的最大差距 = {err:.2e}（容許誤差 {tol:.0e}；單精度約 7 位有效數字）")
+else:
+    print(f"Fortran 結果與精確值的最大差距 = {err:.2e}（Fortran 輸出到小數第 8 位）")
+print("驗算結果：", "PASS" if err < tol else "FAIL")
