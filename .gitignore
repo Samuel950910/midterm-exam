@@ -1,2 +1,5 @@
 sum
 *.o
+gaussj/gaussj_inverse
+rk4/rk4_ode
+*.mod
